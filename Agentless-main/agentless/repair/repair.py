@@ -5,8 +5,14 @@ import os
 from difflib import unified_diff
 from threading import Lock
 
-from datasets import load_dataset
-from tqdm import tqdm
+try:
+    from datasets import load_dataset
+except ImportError:
+    load_dataset = None
+try:
+    from tqdm import tqdm
+except ImportError:
+    tqdm = lambda x, **kw: x
 
 from agentless.util.api_requests import num_tokens_from_messages
 from agentless.util.model import make_model
@@ -565,7 +571,22 @@ def repair(args):
     with open(f"{args.output_folder}/args.json", "w") as f:
         json.dump(vars(args), f, indent=4)
 
-    swe_bench_data = load_dataset(args.dataset, split="test")
+    if load_dataset is not None:
+        try:
+            swe_bench_data = load_dataset(args.dataset, split="test")
+        except Exception:
+            swe_bench_data = None
+    else:
+        swe_bench_data = None
+
+    if swe_bench_data is None:
+        goldens_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../swe_bench_lite_goldens.json"))
+        if os.path.exists(goldens_path):
+            with open(goldens_path, "r", encoding="utf-8") as gf:
+                g_dict = json.load(gf)
+                swe_bench_data = list(g_dict.values())
+        else:
+            raise RuntimeError(f"Neither datasets package nor goldens file at {goldens_path} found.")
     locs = load_jsonl(args.loc_file)
     prev_o = load_jsonl(args.output_file) if os.path.exists(args.output_file) else []
 

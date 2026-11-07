@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">
+<text x="450.0" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#111827">Figure 2: The Localization-to-Repair Conversion Funnel</text>
+<text x="450.0" y="52" text-anchor="middle" font-size="13" fill="#6b7280">Tracking pipeline attrition across File, Function, Line, Diff Generation, and Final Resolution</text>
+<line x1="90" y1="410.0" x2="860" y2="410.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="414.0" text-anchor="end" font-size="12" fill="#6b7280">0%</text>
+<line x1="90" y1="342.0" x2="860" y2="342.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="346.0" text-anchor="end" font-size="12" fill="#6b7280">20%</text>
+<line x1="90" y1="274.0" x2="860" y2="274.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="278.0" text-anchor="end" font-size="12" fill="#6b7280">40%</text>
+<line x1="90" y1="206.0" x2="860" y2="206.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="210.0" text-anchor="end" font-size="12" fill="#6b7280">60%</text>
+<line x1="90" y1="138.0" x2="860" y2="138.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="142.0" text-anchor="end" font-size="12" fill="#6b7280">80%</text>
+<line x1="90" y1="70.0" x2="860" y2="70.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="78" y="74.0" text-anchor="end" font-size="12" fill="#6b7280">100%</text>
+<path d="M 90.0 173.01999999999998 L 282.5 233.2 L 475.0 289.98 L 667.5 172.00000000000003 L 860.0 301.2" fill="none" stroke="#1f77b4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="90.0" cy="173.01999999999998" r="6" fill="#ffffff" stroke="#1f77b4" stroke-width="3" />
+<text x="90.0" y="161.01999999999998" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f77b4">69.7%</text>
+<circle cx="282.5" cy="233.2" r="6" fill="#ffffff" stroke="#1f77b4" stroke-width="3" />
+<text x="282.5" y="221.2" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f77b4">52.0%</text>
+<circle cx="475.0" cy="289.98" r="6" fill="#ffffff" stroke="#1f77b4" stroke-width="3" />
+<text x="475.0" y="277.98" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f77b4">35.3%</text>
+<circle cx="667.5" cy="172.00000000000003" r="6" fill="#ffffff" stroke="#1f77b4" stroke-width="3" />
+<text x="667.5" y="160.00000000000003" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f77b4">70.0%</text>
+<circle cx="860.0" cy="301.2" r="6" fill="#ffffff" stroke="#1f77b4" stroke-width="3" />
+<text x="860.0" y="289.2" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f77b4">32.0%</text>
+<path d="M 90.0 232.18 L 282.5 257.0 L 475.0 292.02 L 667.5 200.22 L 860.0 326.02" fill="none" stroke="#ff7f0e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="90.0" cy="232.18" r="6" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" />
+<text x="90.0" y="248.18" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff7f0e">52.3%</text>
+<circle cx="282.5" cy="257.0" r="6" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" />
+<text x="282.5" y="273.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff7f0e">45.0%</text>
+<circle cx="475.0" cy="292.02" r="6" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" />
+<text x="475.0" y="308.02" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff7f0e">34.7%</text>
+<circle cx="667.5" cy="200.22" r="6" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" />
+<text x="667.5" y="216.22" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff7f0e">61.7%</text>
+<circle cx="860.0" cy="326.02" r="6" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" />
+<text x="860.0" y="342.02" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff7f0e">24.7%</text>
+<path d="M 90.0 70.0 L 282.5 70.0 L 475.0 100.94 L 667.5 190.01999999999998 L 860.0 278.41999999999996" fill="none" stroke="#2ca02c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="90.0" cy="70.0" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
+<text x="90.0" y="58.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">100.0%</text>
+<circle cx="282.5" cy="70.0" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
+<text x="282.5" y="58.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">100.0%</text>
+<circle cx="475.0" cy="100.94" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
+<text x="475.0" y="88.94" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">90.9%</text>
+<circle cx="667.5" cy="190.01999999999998" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
+<text x="667.5" y="178.01999999999998" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">64.7%</text>
+<circle cx="860.0" cy="278.41999999999996" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
+<text x="860.0" y="266.41999999999996" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">38.7%</text>
+<text x="90.0" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">1. File FL</text>
+<text x="282.5" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">2. Function FL</text>
+<text x="475.0" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">3. Line FL</text>
+<text x="667.5" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">4. Valid Diff</text>
+<text x="860.0" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">5. Resolved</text>
+<circle cx="138.0" cy="471" r="6" fill="#1f77b4" />
+<text x="152.0" y="475" font-size="12" font-weight="500" fill="#374151">Agentless (GPT-4o)</text>
+<circle cx="358.0" cy="471" r="6" fill="#ff7f0e" />
+<text x="372.0" y="475" font-size="12" font-weight="500" fill="#374151">Agentless (Qwen 2.5 14B)</text>
+<circle cx="578.0" cy="471" r="6" fill="#2ca02c" />
+<text x="592.0" y="475" font-size="12" font-weight="500" fill="#374151">SWErank Oracle + Qwen 14B</text>
+</svg>

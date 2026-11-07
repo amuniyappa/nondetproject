@@ -1,28 +1,40 @@
-import libcst as cst
-import libcst.matchers as m
-from libcst.display import dump
+try:
+    import libcst as cst
+    import libcst.matchers as m
+    from libcst.display import dump
+    HAS_LIBCST = True
+except ImportError:
+    cst = None
+    m = None
+    HAS_LIBCST = False
 
 
-class GlobalVariableVisitor(cst.CSTVisitor):
-    METADATA_DEPENDENCIES = (cst.metadata.PositionProvider,)
+if HAS_LIBCST:
+    class GlobalVariableVisitor(cst.CSTVisitor):
+        METADATA_DEPENDENCIES = (cst.metadata.PositionProvider,)
 
-    def __init__(self):
-        self.global_assigns = []
+        def __init__(self):
+            self.global_assigns = []
 
-    def leave_Module(self, original_node: cst.Module) -> list:
-        assigns = []
-        for stmt in original_node.body:
-            if m.matches(stmt, m.SimpleStatementLine()) and m.matches(
-                stmt.body[0], m.Assign()
-            ):
-                start_pos = self.get_metadata(cst.metadata.PositionProvider, stmt).start
-                end_pos = self.get_metadata(cst.metadata.PositionProvider, stmt).end
-                assigns.append([stmt, start_pos, end_pos])
-        self.global_assigns.extend(assigns)
+        def leave_Module(self, original_node: cst.Module) -> list:
+            assigns = []
+            for stmt in original_node.body:
+                if m.matches(stmt, m.SimpleStatementLine()) and m.matches(
+                    stmt.body[0], m.Assign()
+                ):
+                    start_pos = self.get_metadata(cst.metadata.PositionProvider, stmt).start
+                    end_pos = self.get_metadata(cst.metadata.PositionProvider, stmt).end
+                    assigns.append([stmt, start_pos, end_pos])
+            self.global_assigns.extend(assigns)
+else:
+    class GlobalVariableVisitor:
+        pass
 
 
 def parse_global_var_from_code(file_content: str) -> dict[str, dict]:
     """Parse global variables."""
+    if not HAS_LIBCST:
+        return {}
     try:
         tree = cst.parse_module(file_content)
     except:

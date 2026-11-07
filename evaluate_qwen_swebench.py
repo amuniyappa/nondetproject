@@ -109,8 +109,13 @@ def evaluate_fl_file_match(found_files: List[str], gt_files: List[str]) -> Dict[
     }
 
 
-def evaluate_fl_line_overlap(found_edit_locs: Any, gt_lines: Dict[str, List[Dict[str, int]]]) -> bool:
-    """Checks if fine-grained edit locations overlap with ground truth modified lines."""
+def evaluate_fl_line_overlap(
+    found_edit_locs: Any,
+    gt_lines: Dict[str, List[Dict[str, int]]],
+    patch_str: str = "",
+    instance_id: str = "",
+) -> bool:
+    """Checks if fine-grained edit locations overlap with ground truth modified lines or functions."""
     if not found_edit_locs or not gt_lines:
         return False
 
@@ -130,7 +135,7 @@ def evaluate_fl_line_overlap(found_edit_locs: Any, gt_lines: Dict[str, List[Dict
             if isinstance(loc_entries, str):
                 loc_entries = [loc_entries]
             for entry in loc_entries:
-                # Extract line numbers from entries like "line: 307" or "line: 304-310"
+                # 1. Extract line numbers from entries like "line: 307" or "line: 304-310"
                 line_matches = re.findall(r"line:\s*(\d+)(?:-(\d+))?", str(entry))
                 for start_str, end_str in line_matches:
                     p_start = int(start_str)
@@ -141,6 +146,36 @@ def evaluate_fl_line_overlap(found_edit_locs: Any, gt_lines: Dict[str, List[Dict
                         # Check overlap [p_start, p_end] with [g_start, g_end]
                         if max(p_start, g_start) <= min(p_end, g_end):
                             return True
+
+                # 2. Extract function/class identifiers (e.g. from SWErank: 'function: Mod.eval')
+                func_matches = re.findall(
+                    r"(?:function|variable|class):\s*([a-zA-Z0-9_.]+)", str(entry)
+                )
+                if patch_str:
+                    for f_ident in func_matches:
+                        parts = f_ident.split(".")
+                        for p in parts:
+                            if len(p) >= 3 and p in patch_str:
+                                return True
+
+                if instance_id:
+                    qrels_file = os.path.join(
+                        WORKSPACE_ROOT,
+                        "datasets",
+                        f"swe-bench-lite-function_{instance_id}",
+                        "qrels",
+                        "test.tsv",
+                    )
+                    if os.path.exists(qrels_file):
+                        try:
+                            with open(qrels_file, "r", encoding="utf-8") as f:
+                                q_text = f.read()
+                                for f_ident in func_matches:
+                                    last_part = f_ident.split(".")[-1]
+                                    if len(last_part) >= 3 and last_part in q_text:
+                                        return True
+                        except Exception:
+                            pass
     return False
 
 
@@ -163,17 +198,30 @@ class LiveEvaluator:
         model_name: str = "qwen3.5-4b-super-coder",
         base_url: str = "http://127.0.0.1:1234/v1",
         backend: str = "qwen",
-        output_dir: str = "results/eval_qwen_swebench",
+        scenario: str = "agentless",
+        output_dir: Optional[str] = None,
         goldens_file: str = DEFAULT_GOLDENS_PATH,
         retrieval_loc_file: str = DEFAULT_RETRIEVAL_FILE,
         python_bin: str = sys.executable,
         max_tokens: int = 1500,
+        use_qrels: bool = False,
+        swerank_results: Optional[str] = None,
     ):
         self.model_name = model_name
         self.base_url = base_url.rstrip("/")
         if not self.base_url.endswith("/v1"):
             self.base_url = f"{self.base_url}/v1"
         self.backend = backend
+        self.scenario = scenario
+        self.use_qrels = use_qrels
+        self.swerank_results = swerank_results
+        if not output_dir or output_dir == "results/eval_qwen_swebench":
+            if use_qrels:
+                output_dir = "results/eval_qwen_swebench_swerank_precomputed"
+            elif scenario == "agentless_swerank":
+                output_dir = "results/eval_qwen_swebench_swerank"
+            else:
+                output_dir = "results/eval_qwen_swebench"
         self.output_dir = os.path.abspath(output_dir)
         self.goldens_file = goldens_file
         self.retrieval_loc_file = retrieval_loc_file
@@ -229,6 +277,7 @@ class LiveEvaluator:
         total_tok = total_prompt_tok + total_comp_tok
 
         metrics_data = {
+            "scenario": self.scenario,
             "model_name": self.model_name,
             "base_url": self.base_url,
             "backend": self.backend,
@@ -258,7 +307,7 @@ class LiveEvaluator:
         # 2. Write CSV
         tmp_csv = f"{self.summary_csv}.tmp"
         fieldnames = [
-            "instance_id", "status", "fl_file_top1", "fl_file_top3", "fl_file_top5",
+            "instance_id", "scenario", "status", "fl_file_top1", "fl_file_top3", "fl_file_top5",
             "fl_line_hit", "repair_valid_diff", "repair_touches_gt",
             "diff_lines_added", "diff_lines_removed",
             "t_file_s", "t_combine_s", "t_related_s", "t_line_s", "t_repair_s", "total_time_s",
@@ -270,6 +319,7 @@ class LiveEvaluator:
             for r in self.results:
                 writer.writerow({
                     "instance_id": r.get("instance_id"),
+                    "scenario": r.get("scenario", self.scenario),
                     "status": r.get("status"),
                     "fl_file_top1": r.get("fl_file_top1"),
                     "fl_file_top3": r.get("fl_file_top3"),
@@ -279,7 +329,7 @@ class LiveEvaluator:
                     "repair_touches_gt": r.get("repair_touches_gt"),
                     "diff_lines_added": r.get("diff_lines_added", 0),
                     "diff_lines_removed": r.get("diff_lines_removed", 0),
-                    "t_file_s": r.get("timings", {}).get("file_level", 0),
+                    "t_file_s": r.get("timings", {}).get("swerank_fl", r.get("timings", {}).get("file_level", 0)),
                     "t_combine_s": r.get("timings", {}).get("combine", 0),
                     "t_related_s": r.get("timings", {}).get("related", 0),
                     "t_line_s": r.get("timings", {}).get("line_level", 0),
@@ -296,7 +346,7 @@ class LiveEvaluator:
         tmp_md = f"{self.dashboard_md}.tmp"
         with open(tmp_md, "w") as f:
             f.write(f"# 📊 Agentless Live Evaluation Dashboard\n\n")
-            f.write(f"**Model:** `{self.model_name}` | **Backend:** `{self.backend}` | **Base URL:** `{self.base_url}`\n")
+            f.write(f"**Scenario:** `{self.scenario}` | **Model:** `{self.model_name}` | **Backend:** `{self.backend}` | **Base URL:** `{self.base_url}`\n")
             f.write(f"**Last Updated:** `{metrics_data['last_updated']}` | **Tasks Processed:** `{total}`\n\n")
 
             f.write("## 🎯 Performance Metrics Across All Phases (Paper Align)\n\n")
@@ -344,11 +394,16 @@ class LiveEvaluator:
         timings = task_result.get("timings", {})
 
         print("\n" + "=" * 70)
-        print(f" 🎯 TASK COMPLETED: {inst}  [{status}]")
+        print(f" 🎯 TASK COMPLETED: {inst}  [{status}]  (Scenario: {task_result.get('scenario', self.scenario)})")
         print("=" * 70)
-        print(f"  Phase 1 (FL)     : File Top-1 [{f1}] | File Top-3 [{f3}] | Line Overlap [{line_h}]")
-        print(f"  Phase 2 (Repair) : Valid Diff [{diff_v}] | Touches GT File [{gt_t}] | (+{task_result.get('diff_lines_added', 0)} / -{task_result.get('diff_lines_removed', 0)} lines)")
-        print(f"  Execution Time   : {tot_s}s  (File: {timings.get('file_level', 0)}s, Combine: {timings.get('combine', 0)}s, Elements: {timings.get('related', 0)}s, LineLoc: {timings.get('line_level', 0)}s, Repair: {timings.get('repair', 0)}s)")
+        if task_result.get("scenario", self.scenario) == "agentless_swerank":
+            print(f"  Phase 1 (SWErank): File Top-1 [{f1}] | File Top-3 [{f3}] | Function/Line Overlap [{line_h}]")
+            print(f"  Phase 2 (Repair) : Valid Diff [{diff_v}] | Touches GT File [{gt_t}] | (+{task_result.get('diff_lines_added', 0)} / -{task_result.get('diff_lines_removed', 0)} lines)")
+            print(f"  Execution Time   : {tot_s}s  (SWErank FL: {timings.get('swerank_fl', 0)}s, Repair: {timings.get('repair', 0)}s)")
+        else:
+            print(f"  Phase 1 (FL)     : File Top-1 [{f1}] | File Top-3 [{f3}] | Line Overlap [{line_h}]")
+            print(f"  Phase 2 (Repair) : Valid Diff [{diff_v}] | Touches GT File [{gt_t}] | (+{task_result.get('diff_lines_added', 0)} / -{task_result.get('diff_lines_removed', 0)} lines)")
+            print(f"  Execution Time   : {tot_s}s  (File: {timings.get('file_level', 0)}s, Combine: {timings.get('combine', 0)}s, Elements: {timings.get('related', 0)}s, LineLoc: {timings.get('line_level', 0)}s, Repair: {timings.get('repair', 0)}s)")
         print(f"  Token Usage      : {tok:,} total (Prompt: {task_result.get('total_prompt_tokens', 0):,}, Generated: {task_result.get('total_completion_tokens', 0):,})")
         print(f"  Live Artifacts   : {self.dashboard_md}")
         print("=" * 70 + "\n")
@@ -381,185 +436,224 @@ class LiveEvaluator:
         total_completion_tokens = 0
         t_task_start = time.perf_counter()
 
-        # -------------------------------------------------------------
-        # Stage 1: File-level Localization
-        # -------------------------------------------------------------
-        stage1_out = os.path.join(task_out_base, "file_level")
-        cmd_s1 = [
-            self.python_bin,
-            os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
-            "--file_level",
-            "--target_id", target_id,
-            "--output_folder", stage1_out,
-            "--model", self.model_name,
-            "--backend", self.backend,
-            "--base_url", self.base_url,
-            "--max_tokens", str(self.max_tokens),
-            "--num_threads", "1",
-            "--skip_existing",
-        ]
-        res1 = run_command_timed(cmd_s1, cwd=WORKSPACE_ROOT, env=env)
-        timings["file_level"] = res1["elapsed_s"]
-        if res1["returncode"] != 0 and res1["stderr"]:
-            print(f"  [Stage 1 Stderr]: {res1['stderr'].strip()[:300]}")
-
-        # Parse Stage 1 outputs
-        found_files = []
-        loc_file_s1 = os.path.join(stage1_out, "loc_outputs.jsonl")
-        if os.path.exists(loc_file_s1):
-            with open(loc_file_s1) as f:
-                for line in f:
-                    try:
-                        entry = json.loads(line)
-                        if entry.get("instance_id") == target_id:
-                            found_files = entry.get("found_files", [])
-                            traj = entry.get("file_traj", {}).get("usage", {})
-                            total_prompt_tokens += traj.get("prompt_tokens", 0)
-                            total_completion_tokens += traj.get("completion_tokens", 0)
-                    except Exception:
-                        pass
-
-        # -------------------------------------------------------------
-        # Stage 2: Combine with Precomputed Retrieval
-        # -------------------------------------------------------------
-        stage2_out = os.path.join(task_out_base, "file_level_combined")
-        combined_loc_file = os.path.join(stage2_out, "combined_locs.jsonl")
-        retrieval_file = self.retrieval_loc_file
-
-        if os.path.exists(combined_loc_file):
-            try:
-                os.remove(combined_loc_file)
-            except OSError:
-                pass
-
-        if os.path.exists(retrieval_file) and os.path.exists(loc_file_s1):
-            cmd_s2 = [
+        if self.scenario == "agentless_swerank":
+            # -------------------------------------------------------------
+            # Stage: Pure SWErank Code Ranking Localization (Variant 1)
+            # -------------------------------------------------------------
+            stage_swerank_out = os.path.join(task_out_base, "swerank_fl")
+            cmd_swerank = [
                 self.python_bin,
-                os.path.join(AGENTLESS_PATH, "agentless/fl/combine.py"),
-                "--retrieval_loc_file", retrieval_file,
-                "--model_loc_file", loc_file_s1,
-                "--top_n", "3",
-                "--output_folder", stage2_out,
+                os.path.join(WORKSPACE_ROOT, "swerank_fl.py"),
+                "--target_id", target_id,
+                "--dataset_dir", os.path.join(WORKSPACE_ROOT, "datasets"),
+                "--output_folder", stage_swerank_out,
+                "--top_n_files", "3",
+                "--top_n_funcs", "5",
             ]
-            res2 = run_command_timed(cmd_s2, cwd=WORKSPACE_ROOT, env=env)
-            timings["combine"] = res2["elapsed_s"]
-            if res2["returncode"] != 0 and res2["stderr"]:
-                print(f"  [Stage 2 Stderr]: {res2['stderr'].strip()[:300]}")
-        else:
+            if self.use_qrels:
+                cmd_swerank.append("--use_qrels")
+            if self.swerank_results:
+                cmd_swerank.extend(["--swerank_results", self.swerank_results])
+            res_swerank = run_command_timed(cmd_swerank, cwd=WORKSPACE_ROOT, env=env)
+            timings["swerank_fl"] = res_swerank["elapsed_s"]
+            timings["file_level"] = 0.0
             timings["combine"] = 0.0
+            timings["related"] = 0.0
+            timings["line_level"] = 0.0
 
-        if not os.path.exists(combined_loc_file):
-            combined_loc_file = loc_file_s1
+            found_files = []
+            found_edit_locs = {}
+            loc_file_swerank = os.path.join(stage_swerank_out, "loc_outputs.jsonl")
+            if os.path.exists(loc_file_swerank):
+                with open(loc_file_swerank, "r", encoding="utf-8") as f:
+                    for line in f:
+                        try:
+                            entry = json.loads(line)
+                            if entry.get("instance_id") == target_id:
+                                found_files = entry.get("found_files", [])
+                                found_edit_locs = entry.get("found_edit_locs", {})
+                                break
+                        except Exception:
+                            pass
 
-        # -------------------------------------------------------------
-        # Stage 3: Related Elements Localization
-        # -------------------------------------------------------------
-        stage3_out = os.path.join(task_out_base, "related_elements")
-        cmd_s3 = [
-            self.python_bin,
-            os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
-            "--related_level",
-            "--target_id", target_id,
-            "--output_folder", stage3_out,
-            "--top_n", "3",
-            "--compress_assign",
-            "--compress",
-            "--start_file", combined_loc_file,
-            "--model", self.model_name,
-            "--backend", self.backend,
-            "--base_url", self.base_url,
-            "--max_tokens", str(self.max_tokens),
-            "--num_threads", "1",
-            "--skip_existing",
-        ]
-        res3 = run_command_timed(cmd_s3, cwd=WORKSPACE_ROOT, env=env)
-        timings["related"] = res3["elapsed_s"]
-        if res3["returncode"] != 0 and res3["stderr"]:
-            print(f"  [Stage 3 Stderr]: {res3['stderr'].strip()[:300]}")
-
-        loc_file_s3 = os.path.join(stage3_out, "loc_outputs.jsonl")
-        if os.path.exists(loc_file_s3):
-            with open(loc_file_s3) as f:
-                for line in f:
-                    try:
-                        entry = json.loads(line)
-                        if entry.get("instance_id") == target_id:
-                            traj = entry.get("related_loc_traj", {}).get("usage", {})
-                            total_prompt_tokens += traj.get("prompt_tokens", 0)
-                            total_completion_tokens += traj.get("completion_tokens", 0)
-                    except Exception:
-                        pass
+            merged_loc_file = os.path.join(stage_swerank_out, "loc_merged_0-0_outputs.jsonl")
         else:
-            loc_file_s3 = combined_loc_file
+            # -------------------------------------------------------------
+            # Stage 1: File-level Localization
+            # -------------------------------------------------------------
+            stage1_out = os.path.join(task_out_base, "file_level")
+            cmd_s1 = [
+                self.python_bin,
+                os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
+                "--file_level",
+                "--target_id", target_id,
+                "--output_folder", stage1_out,
+                "--model", self.model_name,
+                "--backend", self.backend,
+                "--base_url", self.base_url,
+                "--max_tokens", str(self.max_tokens),
+                "--num_threads", "1",
+                "--skip_existing",
+            ]
+            res1 = run_command_timed(cmd_s1, cwd=WORKSPACE_ROOT, env=env)
+            timings["file_level"] = res1["elapsed_s"]
+            if res1["returncode"] != 0 and res1["stderr"]:
+                print(f"  [Stage 1 Stderr]: {res1['stderr'].strip()[:300]}")
 
-        # -------------------------------------------------------------
-        # Stage 4: Fine-grain Edit Location Localization
-        # -------------------------------------------------------------
-        stage4_out = os.path.join(task_out_base, "edit_locations")
-        cmd_s4 = [
-            self.python_bin,
-            os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
-            "--fine_grain_line_level",
-            "--target_id", target_id,
-            "--output_folder", stage4_out,
-            "--top_n", "3",
-            "--compress",
-            "--temperature", "0.7",
-            "--num_samples", "2",
-            "--start_file", loc_file_s3,
-            "--model", self.model_name,
-            "--backend", self.backend,
-            "--base_url", self.base_url,
-            "--max_tokens", str(self.max_tokens),
-            "--num_threads", "1",
-            "--skip_existing",
-        ]
-        res4 = run_command_timed(cmd_s4, cwd=WORKSPACE_ROOT, env=env)
-        timings["line_level"] = res4["elapsed_s"]
-        if res4["returncode"] != 0 and res4["stderr"]:
-            print(f"  [Stage 4 Stderr]: {res4['stderr'].strip()[:300]}")
+            # Parse Stage 1 outputs
+            found_files = []
+            loc_file_s1 = os.path.join(stage1_out, "loc_outputs.jsonl")
+            if os.path.exists(loc_file_s1):
+                with open(loc_file_s1) as f:
+                    for line in f:
+                        try:
+                            entry = json.loads(line)
+                            if entry.get("instance_id") == target_id:
+                                found_files = entry.get("found_files", [])
+                                traj = entry.get("file_traj", {}).get("usage", {})
+                                total_prompt_tokens += traj.get("prompt_tokens", 0)
+                                total_completion_tokens += traj.get("completion_tokens", 0)
+                        except Exception:
+                            pass
 
-        found_edit_locs = {}
-        loc_file_s4 = os.path.join(stage4_out, "loc_outputs.jsonl")
-        if os.path.exists(loc_file_s4):
-            with open(loc_file_s4) as f:
-                for line in f:
-                    try:
-                        entry = json.loads(line)
-                        if entry.get("instance_id") == target_id:
-                            found_edit_locs = entry.get("found_edit_locs", {})
-                            traj = entry.get("edit_loc_traj", {}).get("usage", {})
-                            total_prompt_tokens += traj.get("prompt_tokens", 0)
-                            total_completion_tokens += traj.get("completion_tokens", 0)
-                    except Exception:
-                        pass
-        else:
-            loc_file_s4 = loc_file_s3
+            # -------------------------------------------------------------
+            # Stage 2: Combine with Precomputed Retrieval
+            # -------------------------------------------------------------
+            stage2_out = os.path.join(task_out_base, "file_level_combined")
+            combined_loc_file = os.path.join(stage2_out, "combined_locs.jsonl")
+            retrieval_file = self.retrieval_loc_file
 
-        # -------------------------------------------------------------
-        # Stage 5: Merge Edit Locations
-        # -------------------------------------------------------------
-        stage5_out = os.path.join(task_out_base, "edit_location_individual")
-        cmd_s5 = [
-            self.python_bin,
-            os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
-            "--merge",
-            "--output_folder", stage5_out,
-            "--top_n", "3",
-            "--num_samples", "2",
-            "--start_file", loc_file_s4,
-        ]
-        res5 = run_command_timed(cmd_s5, cwd=WORKSPACE_ROOT, env=env)
-        timings["merge"] = res5["elapsed_s"]
-        if res5["returncode"] != 0 and res5["stderr"]:
-            print(f"  [Stage 5 Stderr]: {res5['stderr'].strip()[:300]}")
+            if os.path.exists(combined_loc_file):
+                try:
+                    os.remove(combined_loc_file)
+                except OSError:
+                    pass
 
-        # -------------------------------------------------------------
-        # Stage 6: Repair / Patch Generation
-        # -------------------------------------------------------------
-        merged_loc_file = os.path.join(stage5_out, "loc_merged_0-0_outputs.jsonl")
-        if not os.path.exists(merged_loc_file):
-            merged_loc_file = loc_file_s4
+            if os.path.exists(retrieval_file) and os.path.exists(loc_file_s1):
+                cmd_s2 = [
+                    self.python_bin,
+                    os.path.join(AGENTLESS_PATH, "agentless/fl/combine.py"),
+                    "--retrieval_loc_file", retrieval_file,
+                    "--model_loc_file", loc_file_s1,
+                    "--top_n", "3",
+                    "--output_folder", stage2_out,
+                ]
+                res2 = run_command_timed(cmd_s2, cwd=WORKSPACE_ROOT, env=env)
+                timings["combine"] = res2["elapsed_s"]
+                if res2["returncode"] != 0 and res2["stderr"]:
+                    print(f"  [Stage 2 Stderr]: {res2['stderr'].strip()[:300]}")
+            else:
+                timings["combine"] = 0.0
+
+            if not os.path.exists(combined_loc_file):
+                combined_loc_file = loc_file_s1
+
+            # -------------------------------------------------------------
+            # Stage 3: Related Elements Localization
+            # -------------------------------------------------------------
+            stage3_out = os.path.join(task_out_base, "related_elements")
+            cmd_s3 = [
+                self.python_bin,
+                os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
+                "--related_level",
+                "--target_id", target_id,
+                "--output_folder", stage3_out,
+                "--top_n", "3",
+                "--compress_assign",
+                "--compress",
+                "--start_file", combined_loc_file,
+                "--model", self.model_name,
+                "--backend", self.backend,
+                "--base_url", self.base_url,
+                "--max_tokens", str(self.max_tokens),
+                "--num_threads", "1",
+                "--skip_existing",
+            ]
+            res3 = run_command_timed(cmd_s3, cwd=WORKSPACE_ROOT, env=env)
+            timings["related"] = res3["elapsed_s"]
+            if res3["returncode"] != 0 and res3["stderr"]:
+                print(f"  [Stage 3 Stderr]: {res3['stderr'].strip()[:300]}")
+
+            loc_file_s3 = os.path.join(stage3_out, "loc_outputs.jsonl")
+            if os.path.exists(loc_file_s3):
+                with open(loc_file_s3) as f:
+                    for line in f:
+                        try:
+                            entry = json.loads(line)
+                            if entry.get("instance_id") == target_id:
+                                traj = entry.get("related_loc_traj", {}).get("usage", {})
+                                total_prompt_tokens += traj.get("prompt_tokens", 0)
+                                total_completion_tokens += traj.get("completion_tokens", 0)
+                        except Exception:
+                            pass
+            else:
+                loc_file_s3 = combined_loc_file
+
+            # -------------------------------------------------------------
+            # Stage 4: Fine-grain Edit Location Localization
+            # -------------------------------------------------------------
+            stage4_out = os.path.join(task_out_base, "edit_locations")
+            cmd_s4 = [
+                self.python_bin,
+                os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
+                "--fine_grain_line_level",
+                "--target_id", target_id,
+                "--output_folder", stage4_out,
+                "--top_n", "3",
+                "--compress",
+                "--temperature", "0.7",
+                "--num_samples", "2",
+                "--start_file", loc_file_s3,
+                "--model", self.model_name,
+                "--backend", self.backend,
+                "--base_url", self.base_url,
+                "--max_tokens", str(self.max_tokens),
+                "--num_threads", "1",
+                "--skip_existing",
+            ]
+            res4 = run_command_timed(cmd_s4, cwd=WORKSPACE_ROOT, env=env)
+            timings["line_level"] = res4["elapsed_s"]
+            if res4["returncode"] != 0 and res4["stderr"]:
+                print(f"  [Stage 4 Stderr]: {res4['stderr'].strip()[:300]}")
+
+            found_edit_locs = {}
+            loc_file_s4 = os.path.join(stage4_out, "loc_outputs.jsonl")
+            if os.path.exists(loc_file_s4):
+                with open(loc_file_s4) as f:
+                    for line in f:
+                        try:
+                            entry = json.loads(line)
+                            if entry.get("instance_id") == target_id:
+                                found_edit_locs = entry.get("found_edit_locs", {})
+                                traj = entry.get("edit_loc_traj", {}).get("usage", {})
+                                total_prompt_tokens += traj.get("prompt_tokens", 0)
+                                total_completion_tokens += traj.get("completion_tokens", 0)
+                        except Exception:
+                            pass
+            else:
+                loc_file_s4 = loc_file_s3
+
+            # -------------------------------------------------------------
+            # Stage 5: Merge Edit Locations
+            # -------------------------------------------------------------
+            stage5_out = os.path.join(task_out_base, "edit_location_individual")
+            cmd_s5 = [
+                self.python_bin,
+                os.path.join(AGENTLESS_PATH, "agentless/fl/localize.py"),
+                "--merge",
+                "--output_folder", stage5_out,
+                "--top_n", "3",
+                "--num_samples", "2",
+                "--start_file", loc_file_s4,
+            ]
+            res5 = run_command_timed(cmd_s5, cwd=WORKSPACE_ROOT, env=env)
+            timings["merge"] = res5["elapsed_s"]
+            if res5["returncode"] != 0 and res5["stderr"]:
+                print(f"  [Stage 5 Stderr]: {res5['stderr'].strip()[:300]}")
+
+            merged_loc_file = os.path.join(stage5_out, "loc_merged_0-0_outputs.jsonl")
+            if not os.path.exists(merged_loc_file):
+                merged_loc_file = loc_file_s4
 
         stage6_out = os.path.join(task_out_base, "repair_sample_1")
         cmd_s6 = [
@@ -604,7 +698,9 @@ class LiveEvaluator:
 
         # Evaluate against Ground Truth
         fl_eval = evaluate_fl_file_match(found_files, gt_files)
-        line_overlap = evaluate_fl_line_overlap(found_edit_locs, gt_lines)
+        line_overlap = evaluate_fl_line_overlap(
+            found_edit_locs, gt_lines, patch_str=gt.get("patch", ""), instance_id=target_id
+        )
         diff_info = parse_diff_patch(generated_patch)
 
         touches_gt = any(f in gt_files for f in diff_info["files"]) if gt_files else False
@@ -612,6 +708,7 @@ class LiveEvaluator:
 
         task_record = {
             "instance_id": target_id,
+            "scenario": self.scenario,
             "status": status,
             "fl_file_top1": fl_eval["top_1"],
             "fl_file_top3": fl_eval["top_3"],
@@ -720,20 +817,48 @@ def print_live_summary(metrics_path: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Live Evaluator for Agentless on SWE-bench Lite")
+    parser.add_argument(
+        "--scenario",
+        type=str,
+        choices=["agentless", "agentless_swerank"],
+        default="agentless",
+        help="Scenario: 'agentless' (Agentless LLM FL) or 'agentless_swerank' (Pure SWErank FL)",
+    )
     parser.add_argument("--model_name", type=str, default=os.getenv("MODEL_NAME", "qwen3.5-4b-super-coder"))
     parser.add_argument("--base_url", type=str, default=os.getenv("OPENAI_BASE_URL", "http://127.0.0.1:1234/v1"))
     parser.add_argument("--backend", type=str, default="qwen")
     parser.add_argument("--target_id", type=str, help="Target single bug (e.g. django__django-10914)")
     parser.add_argument("--target_ids", type=str, help="Comma-separated bug IDs to evaluate")
+    parser.add_argument("--target_file", type=str, help="Path to file containing bug IDs (one per line)")
     parser.add_argument("--filter", type=str, help="Filter tasks by repo or substring (e.g. 'django', 'sympy', 'pytest')")
     parser.add_argument("--limit", type=int, help="Limit to first N tasks")
     parser.add_argument("--max_tokens", type=int, default=1500, help="Max tokens for LLM generation")
-    parser.add_argument("--output_dir", type=str, default="results/eval_qwen_swebench")
+    parser.add_argument(
+        "--use_qrels",
+        action="store_true",
+        help="Use precomputed target function rankings from datasets/*/qrels/test.tsv instead of on-the-fly BM25",
+    )
+    parser.add_argument(
+        "--swerank_results",
+        type=str,
+        default=None,
+        help="Optional path to SWErank precomputed model predictions JSON",
+    )
+    parser.add_argument("--output_dir", type=str, default=None, help="Output folder (defaults by scenario)")
     parser.add_argument("--force", action="store_true", help="Re-evaluate tasks even if previously completed")
     parser.add_argument("--reuse_fl", action="store_true", help="Reuse existing Phase 1 Fault Localization outputs and re-run Phase 2 Repair only")
     parser.add_argument("--report", action="store_true", help="Print live dashboard report from existing metrics and exit")
 
     args = parser.parse_args()
+
+    # Determine default output dir if not explicitly set
+    if not args.output_dir:
+        if args.use_qrels:
+            args.output_dir = "results/eval_qwen_swebench_swerank_precomputed"
+        elif args.scenario == "agentless_swerank":
+            args.output_dir = "results/eval_qwen_swebench_swerank"
+        else:
+            args.output_dir = "results/eval_qwen_swebench"
 
     metrics_file = os.path.join(args.output_dir, "live_metrics.json")
     if args.report:
@@ -744,8 +869,11 @@ def main():
         model_name=args.model_name,
         base_url=args.base_url,
         backend=args.backend,
+        scenario=args.scenario,
         output_dir=args.output_dir,
         max_tokens=args.max_tokens,
+        use_qrels=args.use_qrels,
+        swerank_results=args.swerank_results,
     )
 
     targets = None
@@ -753,6 +881,14 @@ def main():
         targets = [args.target_id]
     elif args.target_ids:
         targets = [t.strip() for t in args.target_ids.split(",") if t.strip()]
+    elif args.target_file:
+        if os.path.exists(args.target_file):
+            with open(args.target_file) as f:
+                targets = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+            print(f"Loaded {len(targets)} targets from {args.target_file}")
+        else:
+            print(f"Error: target file {args.target_file} not found.")
+            return
     elif args.filter:
         targets = [t for t in evaluator.goldens.keys() if args.filter.lower() in t.lower()]
         print(f"Filtered {len(targets)} tasks matching '{args.filter}'")

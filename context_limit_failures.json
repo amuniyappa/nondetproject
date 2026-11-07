@@ -1,0 +1,912 @@
+{
+  "8k_failures": [
+    {
+      "instance_id": "astropy__astropy-12907",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 15966,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 15966,
+          "ctx_limit": 8192,
+          "log_file": "astropy__astropy-12907/edit_locations/localization_logs/astropy__astropy-12907.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "astropy__astropy-7746",
+      "status": "PARTIAL",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 26602,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 26602,
+          "ctx_limit": 8192,
+          "log_file": "astropy__astropy-7746/repair_sample_1/repair_logs/astropy__astropy-7746.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11001",
+      "status": "PARTIAL",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 11242,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 11242,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11001/repair_sample_1/repair_logs/django__django-11001.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11019",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 21554,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 21554,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11019/edit_locations/localization_logs/django__django-11019.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11630",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 12936,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 12936,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11630/edit_locations/localization_logs/django__django-11630.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11742",
+      "status": "PARTIAL",
+      "stage": "related_elements",
+      "prompt_tokens": 9138,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "related_elements",
+          "prompt_tokens": 9138,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11742/related_elements/localization_logs/django__django-11742.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11797",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 15915,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 15915,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11797/edit_locations/localization_logs/django__django-11797.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11905",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 37526,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 37526,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11905/edit_locations/localization_logs/django__django-11905.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11964",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 26331,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 26331,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11964/edit_locations/localization_logs/django__django-11964.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-11999",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 10364,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10364,
+          "ctx_limit": 8192,
+          "log_file": "django__django-11999/edit_locations/localization_logs/django__django-11999.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12113",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 22779,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 22779,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12113/edit_locations/localization_logs/django__django-12113.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12125",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 14963,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 14963,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12125/edit_locations/localization_logs/django__django-12125.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12284",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 29339,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 29339,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12284/edit_locations/localization_logs/django__django-12284.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12308",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 21207,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 21207,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12308/edit_locations/localization_logs/django__django-12308.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12470",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 10574,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10574,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12470/edit_locations/localization_logs/django__django-12470.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12497",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 25998,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 25998,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12497/edit_locations/localization_logs/django__django-12497.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12589",
+      "status": "FAILED",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 11362,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 11362,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12589/repair_sample_1/repair_logs/django__django-12589.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-12856",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 11812,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 11812,
+          "ctx_limit": 8192,
+          "log_file": "django__django-12856/edit_locations/localization_logs/django__django-12856.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-13028",
+      "status": "PARTIAL",
+      "stage": "related_elements",
+      "prompt_tokens": 9052,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "related_elements",
+          "prompt_tokens": 9052,
+          "ctx_limit": 8192,
+          "log_file": "django__django-13028/related_elements/localization_logs/django__django-13028.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-13033",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 13346,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 13346,
+          "ctx_limit": 8192,
+          "log_file": "django__django-13033/edit_locations/localization_logs/django__django-13033.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-14087",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 8928,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 8928,
+          "ctx_limit": 8192,
+          "log_file": "scikit-learn__scikit-learn-14087/edit_locations/localization_logs/scikit-learn__scikit-learn-14087.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-14092",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 10050,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10050,
+          "ctx_limit": 8192,
+          "log_file": "scikit-learn__scikit-learn-14092/edit_locations/localization_logs/scikit-learn__scikit-learn-14092.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-14983",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 8262,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 8262,
+          "ctx_limit": 8192,
+          "log_file": "scikit-learn__scikit-learn-14983/edit_locations/localization_logs/scikit-learn__scikit-learn-14983.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10325",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 9016,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9016,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-10325/edit_locations/localization_logs/sphinx-doc__sphinx-10325.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10451",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 9015,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9015,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-10451/edit_locations/localization_logs/sphinx-doc__sphinx-10451.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7738",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 10076,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10076,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-7738/edit_locations/localization_logs/sphinx-doc__sphinx-7738.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7975",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 10885,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10885,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-7975/edit_locations/localization_logs/sphinx-doc__sphinx-7975.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8282",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 9256,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9256,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8282/edit_locations/localization_logs/sphinx-doc__sphinx-8282.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8435",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 9050,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9050,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8435/edit_locations/localization_logs/sphinx-doc__sphinx-8435.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8474",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 33948,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 33948,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8474/edit_locations/localization_logs/sphinx-doc__sphinx-8474.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8506",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 8448,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 8448,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8506/edit_locations/localization_logs/sphinx-doc__sphinx-8506.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8595",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 9296,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9296,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8595/edit_locations/localization_logs/sphinx-doc__sphinx-8595.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8721",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 9435,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 9435,
+          "ctx_limit": 8192,
+          "log_file": "sphinx-doc__sphinx-8721/edit_locations/localization_logs/sphinx-doc__sphinx-8721.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-11897",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 54709,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 54709,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-11897/edit_locations/localization_logs/sympy__sympy-11897.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-12236",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 29876,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 29876,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-12236/edit_locations/localization_logs/sympy__sympy-12236.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-12454",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 14571,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 14571,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-12454/edit_locations/localization_logs/sympy__sympy-12454.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13146",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 28276,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 28276,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13146/edit_locations/localization_logs/sympy__sympy-13146.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13177",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 10576,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 10576,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13177/edit_locations/localization_logs/sympy__sympy-13177.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13471",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 12441,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 12441,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13471/edit_locations/localization_logs/sympy__sympy-13471.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13647",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 29188,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 29188,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13647/edit_locations/localization_logs/sympy__sympy-13647.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13773",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 49037,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 49037,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13773/edit_locations/localization_logs/sympy__sympy-13773.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13895",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 23720,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 23720,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13895/edit_locations/localization_logs/sympy__sympy-13895.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-13915",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 47619,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 47619,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-13915/edit_locations/localization_logs/sympy__sympy-13915.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-14024",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 27237,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 27237,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-14024/edit_locations/localization_logs/sympy__sympy-14024.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-14317",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 41775,
+      "ctx_limit": 8192,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 41775,
+          "ctx_limit": 8192,
+          "log_file": "sympy__sympy-14317/edit_locations/localization_logs/sympy__sympy-14317.log"
+        },
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 41775,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-14317/edit_locations/localization_logs/sympy__sympy-14317.log"
+        }
+      ]
+    }
+  ],
+  "32k_failures": [
+    {
+      "instance_id": "django__django-14667",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 41700,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 41700,
+          "ctx_limit": 32768,
+          "log_file": "django__django-14667/edit_locations/localization_logs/django__django-14667.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-15738",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 33219,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 33219,
+          "ctx_limit": 32768,
+          "log_file": "django__django-15738/edit_locations/localization_logs/django__django-15738.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-16229",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 36646,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 36646,
+          "ctx_limit": 32768,
+          "log_file": "django__django-16229/edit_locations/localization_logs/django__django-16229.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "django__django-16910",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 41964,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 41964,
+          "ctx_limit": 32768,
+          "log_file": "django__django-16910/edit_locations/localization_logs/django__django-16910.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "pydata__xarray-4493",
+      "status": "FAILED",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 57434,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 57434,
+          "ctx_limit": 32768,
+          "log_file": "pydata__xarray-4493/repair_sample_1/repair_logs/pydata__xarray-4493.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-14396",
+      "status": "PARTIAL",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 35386,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 35386,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-14396/repair_sample_1/repair_logs/sympy__sympy-14396.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-16281",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 37733,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 37733,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-16281/edit_locations/localization_logs/sympy__sympy-16281.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-17655",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 36738,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 36738,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-17655/edit_locations/localization_logs/sympy__sympy-17655.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-18057",
+      "status": "PARTIAL",
+      "stage": "repair_sample_1",
+      "prompt_tokens": 35885,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "repair_sample_1",
+          "prompt_tokens": 35885,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-18057/repair_sample_1/repair_logs/sympy__sympy-18057.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-21379",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 80131,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 80131,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-21379/edit_locations/localization_logs/sympy__sympy-21379.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-21614",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 73473,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 73473,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-21614/edit_locations/localization_logs/sympy__sympy-21614.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-21627",
+      "status": "FAILED",
+      "stage": "edit_locations",
+      "prompt_tokens": 78505,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 78505,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-21627/edit_locations/localization_logs/sympy__sympy-21627.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-21847",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 52245,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 52245,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-21847/edit_locations/localization_logs/sympy__sympy-21847.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-23191",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 70230,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 70230,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-23191/edit_locations/localization_logs/sympy__sympy-23191.log"
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-24102",
+      "status": "PARTIAL",
+      "stage": "edit_locations",
+      "prompt_tokens": 41700,
+      "ctx_limit": 32768,
+      "all_errors": [
+        {
+          "stage": "edit_locations",
+          "prompt_tokens": 41700,
+          "ctx_limit": 32768,
+          "log_file": "sympy__sympy-24102/edit_locations/localization_logs/sympy__sympy-24102.log"
+        }
+      ]
+    }
+  ]
+}

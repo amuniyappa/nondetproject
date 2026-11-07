@@ -5,7 +5,10 @@ import os
 import subprocess
 import uuid
 
-import pandas as pd
+try:
+    import pandas as pd
+except ImportError:
+    pd = None
 from tqdm import tqdm
 
 repo_to_top_folder = {

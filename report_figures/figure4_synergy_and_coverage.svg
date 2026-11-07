@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">
+<text x="450.0" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#111827">Figure 4: Synergy &amp; Solution Disjoint Analysis on SWE-bench Lite</text>
+<text x="450.0" y="52" text-anchor="middle" font-size="13" fill="#6b7280">Comparing Bug Coverage Overlap Between Local Agentless and SWErank Oracle (300 Tasks)</text>
+<rect x="120" y="110" width="127.6" height="42" fill="#2563eb" rx="4" />
+<text x="183.8" y="136" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">Both (58)</text>
+<rect x="247.6" y="110" width="127.6" height="42" fill="#16a34a" />
+<text x="311.4" y="136" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">Oracle Only (58)</text>
+<rect x="375.2" y="110" width="35.2" height="42" fill="#ea580c" />
+<text x="392.8" y="136" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">Qwen (16)</text>
+<rect x="410.4" y="110" width="369.6" height="42" fill="#9ca3af" rx="4" />
+<text x="595.2" y="136" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">Neither Resolved (168)</text>
+<rect x="117.0" y="200" width="210" height="180" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5" rx="8" />
+<text x="222.0" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Combined Solved Pool</text>
+<text x="222.0" y="280" text-anchor="middle" font-size="20" font-weight="extrabold" fill="#1e3a8a">132 / 300 (44.0%)</text>
+<text x="222.0" y="320" text-anchor="middle" font-size="11" fill="#4b5563">Union of problems solved</text>
+<text x="222.0" y="338" text-anchor="middle" font-size="11" fill="#4b5563">by at least one method</text>
+<rect x="345.0" y="200" width="210" height="180" fill="#dcfce7" stroke="#14532d" stroke-width="1.5" rx="8" />
+<text x="450.0" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">Oracle Unique Fixes</text>
+<text x="450.0" y="280" text-anchor="middle" font-size="20" font-weight="extrabold" fill="#14532d">58 tasks (19.3%)</text>
+<text x="450.0" y="320" text-anchor="middle" font-size="11" fill="#4b5563">Bugs solved exclusively with</text>
+<text x="450.0" y="338" text-anchor="middle" font-size="11" fill="#4b5563">perfect localization</text>
+<rect x="573.0" y="200" width="210" height="180" fill="#ffedd5" stroke="#7c2d12" stroke-width="1.5" rx="8" />
+<text x="678.0" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c2d12">Agentless Unique Fixes</text>
+<text x="678.0" y="280" text-anchor="middle" font-size="20" font-weight="extrabold" fill="#7c2d12">16 tasks (5.3%)</text>
+<text x="678.0" y="320" text-anchor="middle" font-size="11" fill="#4b5563">Global constants & module-level</text>
+<text x="678.0" y="338" text-anchor="middle" font-size="11" fill="#4b5563">edits outside functions</text>
+</svg>
