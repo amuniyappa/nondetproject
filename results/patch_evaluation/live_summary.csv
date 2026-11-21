@@ -1,0 +1,6 @@
+instance_id,run1_valid,run1_file_match,run1_line_match,run1_resolved,run2_valid,run2_file_match,run2_line_match,run2_resolved,comparison_outcome
+astropy__astropy-12907,False,False,False,False,True,True,True,True,SWErank Oracle Only (Fixed)
+astropy__astropy-14182,False,False,False,False,True,True,True,True,SWErank Oracle Only (Fixed)
+astropy__astropy-14365,True,True,True,True,True,True,True,True,Both Resolved
+astropy__astropy-14995,True,True,True,True,True,True,True,True,Both Resolved
+astropy__astropy-6938,True,True,False,False,True,True,True,True,SWErank Oracle Only (Fixed)

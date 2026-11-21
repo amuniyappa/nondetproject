@@ -46,6 +46,17 @@
 <text x="667.5" y="178.01999999999998" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">64.7%</text>
 <circle cx="860.0" cy="278.41999999999996" r="6" fill="#ffffff" stroke="#2ca02c" stroke-width="3" />
 <text x="860.0" y="266.41999999999996" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ca02c">38.7%</text>
+<path d="M 90.0 156.7 L 282.5 140.71999999999997 L 475.0 100.94 L 667.5 160.43999999999997 L 860.0 299.5" fill="none" stroke="#9467bd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="90.0" cy="156.7" r="6" fill="#ffffff" stroke="#9467bd" stroke-width="3" />
+<text x="90.0" y="144.7" text-anchor="middle" font-size="11" font-weight="bold" fill="#9467bd">74.5%</text>
+<circle cx="282.5" cy="140.71999999999997" r="6" fill="#ffffff" stroke="#9467bd" stroke-width="3" />
+<text x="282.5" y="128.71999999999997" text-anchor="middle" font-size="11" font-weight="bold" fill="#9467bd">79.2%</text>
+<circle cx="475.0" cy="100.94" r="6" fill="#ffffff" stroke="#9467bd" stroke-width="3" />
+<text x="475.0" y="88.94" text-anchor="middle" font-size="11" font-weight="bold" fill="#9467bd">90.9%</text>
+<circle cx="667.5" cy="160.43999999999997" r="6" fill="#ffffff" stroke="#9467bd" stroke-width="3" />
+<text x="667.5" y="148.43999999999997" text-anchor="middle" font-size="11" font-weight="bold" fill="#9467bd">73.4%</text>
+<circle cx="860.0" cy="299.5" r="6" fill="#ffffff" stroke="#9467bd" stroke-width="3" />
+<text x="860.0" y="287.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#9467bd">32.5%</text>
 <text x="90.0" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">1. File FL</text>
 <text x="282.5" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">2. Function FL</text>
 <text x="475.0" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">3. Line FL</text>
@@ -57,4 +68,6 @@
 <text x="372.0" y="475" font-size="12" font-weight="500" fill="#374151">Agentless (Qwen 2.5 14B)</text>
 <circle cx="578.0" cy="471" r="6" fill="#2ca02c" />
 <text x="592.0" y="475" font-size="12" font-weight="500" fill="#374151">SWErank Oracle + Qwen 14B</text>
+<circle cx="798.0" cy="471" r="6" fill="#9467bd" />
+<text x="812.0" y="475" font-size="12" font-weight="500" fill="#374151">SWERankEmbed-Large + SWERankLLM-Small</text>
 </svg>

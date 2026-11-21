@@ -24,12 +24,12 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # -----------------------------------------------------------------------------
 DATA = {
     "Agentless (GPT-4o)": {
-        "color": "#1f77b4",  # Blue
+        "color": "#1f77b4",  # Blue (1st)
         "resolve_rate": 32.0,
         "file_fl": 69.7,
         "func_fl": 52.0,
         "line_fl": 35.3,
-        "valid_diff": 70.0,  # Estimated baseline from paper
+        "valid_diff": 70.0,
         "tokens_per_task": 78166,
         "cost_per_task": 0.70,
         "latency_s": 180.0,
@@ -37,10 +37,10 @@ DATA = {
         "total_tasks": 300,
     },
     "Agentless (Qwen 2.5 14B)": {
-        "color": "#ff7f0e",  # Orange
+        "color": "#ff7f0e",  # Orange (2nd)
         "resolve_rate": 24.7,
-        "file_fl": 52.3,     # File@1: 52.3% (File@3 was 63.7%)
-        "func_fl": 45.0,     # Function@5: 45.0% (re-extracted top 5 results; 135/300)
+        "file_fl": 52.3,
+        "func_fl": 45.0,
         "line_fl": 34.7,
         "valid_diff": 61.7,
         "tokens_per_task": 18619,
@@ -49,21 +49,8 @@ DATA = {
         "resolved_count": 74,
         "total_tasks": 300,
     },
-    "SWErankLLM-Small (7B)": {
-        "color": "#9467bd",  # Purple
-        "resolve_rate": None,
-        "file_fl": 78.10,    # File@1: 78.10% (SWErank paper Table 1)
-        "func_fl": 79.56,    # Function@5: 79.56% (SWErank paper Table 1)
-        "line_fl": None,
-        "valid_diff": None,
-        "tokens_per_task": None,
-        "cost_per_task": None,
-        "latency_s": None,
-        "resolved_count": None,
-        "total_tasks": 300,
-    },
     "SWErank Oracle + Qwen 14B": {
-        "color": "#2ca02c",  # Green
+        "color": "#2ca02c",  # Green (3rd)
         "resolve_rate": 38.7,
         "file_fl": 100.0,
         "func_fl": 100.0,
@@ -74,6 +61,19 @@ DATA = {
         "latency_s": 64.0,
         "resolved_count": 116,
         "total_tasks": 300,
+    },
+    "SWERankEmbed-Large + SWERankLLM-Small": {
+        "color": "#9467bd",  # Purple (4th)
+        "resolve_rate": 32.5,
+        "file_fl": 74.5,
+        "func_fl": 79.2,
+        "line_fl": 90.9,
+        "valid_diff": 73.4,
+        "tokens_per_task": 10696,
+        "cost_per_task": 0.00,
+        "latency_s": 42.3,
+        "resolved_count": 89,
+        "total_tasks": 274,
     },
 }
 
@@ -87,7 +87,7 @@ SYNERGY_DATA = {
 }
 
 
-def generate_svg_figure1():
+def generate_svg_figure1(include_oracle: bool = True):
     """Generates Figure 1: Paper Metrics Comparison Bar Chart in SVG."""
     width, height = 980, 470
     margin_l, margin_r, margin_t, margin_b = 80, 40, 35, 85
@@ -100,7 +100,14 @@ def generate_svg_figure1():
         ("Line\n(Line Overlap)", "line_fl"),
         ("Resolve Rate\n(% Resolved)", "resolve_rate"),
     ]
-    models = list(DATA.keys())
+    if include_oracle:
+        models = list(DATA.keys())
+        out_filename = "figure1_paper_metrics_comparison.svg"
+        bar_w = 40
+    else:
+        models = [m for m in DATA.keys() if "Oracle" not in m]
+        out_filename = "figure1_no_oracle.svg"
+        bar_w = 46
 
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">'
@@ -118,8 +125,8 @@ def generate_svg_figure1():
 
     # Bars
     group_w = plot_w / len(metrics)
-    bar_w = 40
     colors = [DATA[m]["color"] for m in models]
+    bar_inner_w = bar_w - 6 if include_oracle else bar_w - 8
 
     for m_idx, (m_name, m_key) in enumerate(metrics):
         group_cx = margin_l + m_idx * group_w + group_w / 2
@@ -137,27 +144,34 @@ def generate_svg_figure1():
             if val is not None and val > 0:
                 bar_h = (val / 100.0) * plot_h
                 by = margin_t + plot_h - bar_h
-                svg.append(f'<rect x="{bx}" y="{by}" width="{bar_w - 6}" height="{bar_h}" fill="{colors[b_idx]}" rx="4" opacity="0.9" />')
-                svg.append(f'<text x="{bx + (bar_w - 6)/2}" y="{by - 6}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">{val:.1f}%</text>')
+                svg.append(f'<rect x="{bx}" y="{by}" width="{bar_inner_w}" height="{bar_h}" fill="{colors[b_idx]}" rx="4" opacity="0.9" />')
+                svg.append(f'<text x="{bx + bar_inner_w/2}" y="{by - 6}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">{val:.1f}%</text>')
             else:
-                # Value not available in paper / pending experiment
-                svg.append(f'<line x1="{bx + 6}" y1="{margin_t + plot_h}" x2="{bx + bar_w - 12}" y2="{margin_t + plot_h}" stroke="#d1d5db" stroke-width="2" />')
-                svg.append(f'<text x="{bx + (bar_w - 6)/2}" y="{margin_t + plot_h - 6}" text-anchor="middle" font-size="11" font-weight="500" fill="#9ca3af">—</text>')
+                svg.append(f'<line x1="{bx + 6}" y1="{margin_t + plot_h}" x2="{bx + bar_inner_w - 6}" y2="{margin_t + plot_h}" stroke="#d1d5db" stroke-width="2" />')
+                svg.append(f'<text x="{bx + bar_inner_w/2}" y="{margin_t + plot_h - 6}" text-anchor="middle" font-size="11" font-weight="500" fill="#9ca3af">—</text>')
 
-    # Legend at bottom (without brackets)
+    # Legend at bottom (dynamically spaced and centered)
     legend_y = height - 16
-    legend_start_x = 35
-    item_w = (width - 70) / len(models)
+    item_widths = [16 + 8 + len(m) * 6.7 for m in models]
+    gap = 26 if not include_oracle else 22
+    total_legend_w = sum(item_widths) + gap * (len(models) - 1)
+    cur_x = (width - total_legend_w) / 2
     for idx, m_model in enumerate(models):
-        lx = legend_start_x + idx * item_w
-        svg.append(f'<rect x="{lx}" y="{legend_y - 12}" width="16" height="16" fill="{colors[idx]}" rx="3" />')
-        svg.append(f'<text x="{lx + 22}" y="{legend_y}" font-size="11.5" font-weight="500" fill="#374151">{m_model}</text>')
+        svg.append(f'<rect x="{cur_x:.1f}" y="{legend_y - 12}" width="16" height="16" fill="{colors[idx]}" rx="3" />')
+        svg.append(f'<text x="{cur_x + 22:.1f}" y="{legend_y}" font-size="11.5" font-weight="500" fill="#374151">{m_model}</text>')
+        cur_x += item_widths[idx] + gap
 
     svg.append('</svg>')
-    out_path = os.path.join(OUTPUT_DIR, "figure1_paper_metrics_comparison.svg")
+    out_path = os.path.join(OUTPUT_DIR, out_filename)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("\n".join(svg))
     print(f"✓ Generated SVG: {out_path}")
+
+    if not include_oracle:
+        # Also write figure1_paper_metrics_no_oracle.svg for compatibility
+        compat_path = os.path.join(OUTPUT_DIR, "figure1_paper_metrics_no_oracle.svg")
+        with open(compat_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(svg))
 
 
 def generate_svg_figure2():
@@ -423,14 +437,40 @@ def try_generate_matplotlib_plots():
     fig.savefig(os.path.join(OUTPUT_DIR, "figure1_paper_metrics_comparison.png"), dpi=300)
     fig.savefig(os.path.join(OUTPUT_DIR, "figure1_paper_metrics_comparison.pdf"))
     plt.close()
-    print("✓ Saved Matplotlib PNG and PDF to report_figures/")
+
+    # Generate Figure 1 (No Oracle) in Matplotlib
+    models_no_oracle = [m for m in DATA.keys() if "Oracle" not in m]
+    fig_no, ax_no = plt.subplots(figsize=(10.5, 6))
+    x_no = np.arange(len(categories))
+    w_no = 0.24
+
+    for i, model in enumerate(models_no_oracle):
+        vals = [DATA[model]["file_fl"], DATA[model]["func_fl"], DATA[model]["line_fl"], DATA[model]["resolve_rate"]]
+        bars = ax_no.bar(x_no + (i - 1) * w_no, vals, w_no, label=model, color=DATA[model]["color"], alpha=0.9, edgecolor="black", linewidth=0.5)
+        for b in bars:
+            h = b.get_height()
+            if not np.isnan(h) and h > 0:
+                ax_no.annotate(f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10, fontweight="bold")
+
+    ax_no.set_ylabel("Accuracy / Rate (%)")
+    ax_no.set_title("Figure 1: Benchmark Metrics Comparison (Agentless vs SWERank Pipeline)", fontsize=13, fontweight="bold", pad=12)
+    ax_no.set_xticks(x_no)
+    ax_no.set_xticklabels(["File\n(File@1)", "Function\n(Function@5)", "Line\n(Line Overlap)", "Resolve Rate\n(% Resolved)"], fontweight="semibold")
+    ax_no.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.9)
+    ax_no.set_ylim(0, 110)
+    plt.tight_layout()
+    fig_no.savefig(os.path.join(OUTPUT_DIR, "figure1_no_oracle.png"), dpi=300)
+    fig_no.savefig(os.path.join(OUTPUT_DIR, "figure1_no_oracle.pdf"))
+    plt.close()
+    print("✓ Saved Matplotlib PNG and PDF (with & without Oracle) to report_figures/")
 
 
 def main():
     print("========================================================================")
     print(" 🎨 GENERATING PROGRESS REPORT FIGURES")
     print("========================================================================")
-    generate_svg_figure1()
+    generate_svg_figure1(include_oracle=True)
+    generate_svg_figure1(include_oracle=False)
     generate_svg_figure2()
     generate_svg_figure3()
     generate_svg_figure4()

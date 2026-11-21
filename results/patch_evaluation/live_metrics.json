@@ -1,0 +1,193 @@
+{
+  "last_updated": "2026-11-20T05:44:36.172567",
+  "tasks_evaluated": 5,
+  "run1_label": "Agentless (Qwen 14B)",
+  "run2_label": "SWErank Oracle (Qwen 14B)",
+  "summary": {
+    "run1_valid_diff_pct": 60.0,
+    "run2_valid_diff_pct": 100.0,
+    "run1_touches_gt_file_pct": 60.0,
+    "run2_touches_gt_file_pct": 100.0,
+    "run1_line_overlap_pct": 40.0,
+    "run2_line_overlap_pct": 100.0,
+    "run1_resolve_rate_pct": 40.0,
+    "run2_resolve_rate_pct": 100.0,
+    "both_resolved_count": 2,
+    "run2_only_resolved_count": 3,
+    "run1_only_resolved_count": 0,
+    "neither_resolved_count": 0
+  },
+  "tasks": [
+    {
+      "instance_id": "astropy__astropy-12907",
+      "run1": {
+        "valid": false,
+        "touches_gt_file": false,
+        "exact_gt_files": false,
+        "touches_gt_func": false,
+        "line_overlap": false,
+        "hunk_overlap": false,
+        "resolved": false,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "files": [],
+        "raw_patch": ""
+      },
+      "run2": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": true,
+        "line_overlap": true,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "files": [
+          "astropy/modeling/separable.py"
+        ],
+        "raw_patch": "diff --git a/astropy/modeling/separable.py b/astropy/modeling/separable.py\nindex d6e9246..4b32fa5 100644\n--- a/astropy/modeling/separable.py\n+++ b/astropy/modeling/separable.py\n@@ -242,7 +242,7 @@ def _cstack(left, right):\n         cright = _coord_matrix(right, 'right', noutp)\n     else:\n         cright = np.zeros((noutp, right.shape[1]))\n-        cright[-right.shape[0]:, -right.shape[1]:] = 1\n+        cright[:right.shape[0], :right.shape[1]] = right\n \n     return np.hstack([cleft, cright])\n \n"
+      },
+      "comparison_outcome": "SWErank Oracle Only (Fixed)",
+      "timestamp": "2026-11-20T05:44:36.162270"
+    },
+    {
+      "instance_id": "astropy__astropy-14182",
+      "run1": {
+        "valid": false,
+        "touches_gt_file": false,
+        "exact_gt_files": false,
+        "touches_gt_func": false,
+        "line_overlap": false,
+        "hunk_overlap": false,
+        "resolved": false,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "files": [],
+        "raw_patch": ""
+      },
+      "run2": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": true,
+        "line_overlap": false,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 12,
+        "lines_removed": 6,
+        "files": [
+          "astropy/io/ascii/rst.py"
+        ],
+        "raw_patch": "diff --git a/astropy/io/ascii/rst.py b/astropy/io/ascii/rst.py\nindex 00bbbaf..69ec7d6 100644\n--- a/astropy/io/ascii/rst.py\n+++ b/astropy/io/ascii/rst.py\n@@ -57,10 +57,16 @@ class RST(FixedWidth):\n     data_class = SimpleRSTData\n     header_class = SimpleRSTHeader\n \n-    def __init__(self):\n+    def __init__(self, header_rows=None):\n         super().__init__(delimiter_pad=None, bookend=False)\n-\n-    def write(self, lines):\n-        lines = super().write(lines)\n-        lines = [lines[1]] + lines + [lines[1]]\n-        return lines\n+        self.header_rows = header_rows\n+\n+    def write(self, table):\n+        lines = super().write(table)\n+        if self.header_rows:\n+            header_lines = []\n+            for row in self.header_rows:\n+                header_line = \"| \" + \" | \".join(row) + \" |\"\n+                header_lines.append(header_line)\n+            lines = [header_lines[0]] + header_lines + lines\n+        return lines\n"
+      },
+      "comparison_outcome": "SWErank Oracle Only (Fixed)",
+      "timestamp": "2026-11-20T05:44:36.165838"
+    },
+    {
+      "instance_id": "astropy__astropy-14365",
+      "run1": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": true,
+        "line_overlap": false,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "files": [
+          "astropy/io/ascii/qdp.py"
+        ],
+        "raw_patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 92431f5..ac89de6 100644\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -60,7 +60,7 @@ def _line_type(line, delimiter=None):\n     ValueError: Unrecognized QDP line...\n     \"\"\"\n     _decimal_re = r\"[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?\"\n-    _command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n+    _command_re = r\"(?i)READ [TS]ERR(\\s+[0-9]+)+\"\n \n     sep = delimiter\n     if delimiter is None:\n"
+      },
+      "run2": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": true,
+        "line_overlap": false,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "files": [
+          "astropy/io/ascii/qdp.py"
+        ],
+        "raw_patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 92431f5..23fa86e 100644\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -60,7 +60,7 @@ def _line_type(line, delimiter=None):\n     ValueError: Unrecognized QDP line...\n     \"\"\"\n     _decimal_re = r\"[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?\"\n-    _command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n+    _command_re = r\"read [ts]err(\\s+[0-9]+)+\"\n \n     sep = delimiter\n     if delimiter is None:\n"
+      },
+      "comparison_outcome": "Both Resolved",
+      "timestamp": "2026-11-20T05:44:36.167941"
+    },
+    {
+      "instance_id": "astropy__astropy-14995",
+      "run1": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": false,
+        "line_overlap": true,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 10,
+        "lines_removed": 6,
+        "files": [
+          "astropy/nddata/mixins/ndarithmetic.py"
+        ],
+        "raw_patch": "diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py\nindex fbb2aba..4ea0166 100644\n--- a/astropy/nddata/mixins/ndarithmetic.py\n+++ b/astropy/nddata/mixins/ndarithmetic.py\n@@ -517,14 +517,18 @@ class NDArithmeticMixin:\n             self.mask is None and operand is not None and operand.mask is None\n         ) or handle_mask is None:\n             return None\n-        elif self.mask is None and operand is not None:\n-            # Make a copy so there is no reference in the result.\n-            return deepcopy(operand.mask)\n-        elif operand is None:\n+        if self.mask is not None and operand.mask is not None:\n+            # Both have masks so propagate them using handle_mask\n+            return handle_mask(self.mask, operand.mask, **kwds)\n+        elif self.mask is not None:\n+            # Only self has a mask, return a copy of it\n             return deepcopy(self.mask)\n+        elif operand.mask is not None:\n+            # Only operand has a mask, return a copy of it\n+            return deepcopy(operand.mask)\n         else:\n-            # Now lets calculate the resulting mask (operation enforces copy)\n-            return handle_mask(self.mask, operand.mask, **kwds)\n+            # Neither have masks, return None\n+            return None\n \n     def _arithmetic_wcs(self, operation, operand, compare_wcs, **kwds):\n         \"\"\"\n"
+      },
+      "run2": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": false,
+        "line_overlap": true,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 10,
+        "lines_removed": 6,
+        "files": [
+          "astropy/nddata/mixins/ndarithmetic.py"
+        ],
+        "raw_patch": "diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py\nindex fbb2aba..310e3ef 100644\n--- a/astropy/nddata/mixins/ndarithmetic.py\n+++ b/astropy/nddata/mixins/ndarithmetic.py\n@@ -517,14 +517,18 @@ class NDArithmeticMixin:\n             self.mask is None and operand is not None and operand.mask is None\n         ) or handle_mask is None:\n             return None\n-        elif self.mask is None and operand is not None:\n-            # Make a copy so there is no reference in the result.\n-            return deepcopy(operand.mask)\n-        elif operand is None:\n+        if self.mask is not None and operand.mask is not None:\n+            # Both have masks so propagate them.\n+            return handle_mask(self.mask, operand.mask, **kwds)\n+        elif self.mask is not None:\n+            # Only self has a mask, return a copy of it.\n             return deepcopy(self.mask)\n+        elif operand.mask is not None:\n+            # Only operand has a mask, return a copy of it.\n+            return deepcopy(operand.mask)\n         else:\n-            # Now lets calculate the resulting mask (operation enforces copy)\n-            return handle_mask(self.mask, operand.mask, **kwds)\n+            # Neither have masks, return None.\n+            return None\n \n     def _arithmetic_wcs(self, operation, operand, compare_wcs, **kwds):\n         \"\"\"\n"
+      },
+      "comparison_outcome": "Both Resolved",
+      "timestamp": "2026-11-20T05:44:36.170154"
+    },
+    {
+      "instance_id": "astropy__astropy-6938",
+      "run1": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": false,
+        "line_overlap": false,
+        "hunk_overlap": false,
+        "resolved": false,
+        "lines_added": 1,
+        "lines_removed": 0,
+        "files": [
+          "astropy/io/fits/fitsrec.py"
+        ],
+        "raw_patch": "diff --git a/astropy/io/fits/fitsrec.py b/astropy/io/fits/fitsrec.py\nindex 88d596b..59c6420 100644\n--- a/astropy/io/fits/fitsrec.py\n+++ b/astropy/io/fits/fitsrec.py\n@@ -834,6 +834,7 @@ class FITS_rec(np.recarray):\n         # functions like replace to potentially leave gibberish bytes in the\n         # array buffer.\n         dummy = np.char.ljust(field, format.width)\n+        # Ensure that the replacement is done correctly by assigning it back to dummy\n         dummy = np.char.replace(dummy, encode_ascii('D'), encode_ascii('E'))\n         null_fill = encode_ascii(str(ASCIITNULL).rjust(format.width))\n \n"
+      },
+      "run2": {
+        "valid": true,
+        "touches_gt_file": true,
+        "exact_gt_files": true,
+        "touches_gt_func": false,
+        "line_overlap": true,
+        "hunk_overlap": true,
+        "resolved": true,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "files": [
+          "astropy/io/fits/fitsrec.py"
+        ],
+        "raw_patch": "diff --git a/astropy/io/fits/fitsrec.py b/astropy/io/fits/fitsrec.py\nindex 88d596b..aa0f23c 100644\n--- a/astropy/io/fits/fitsrec.py\n+++ b/astropy/io/fits/fitsrec.py\n@@ -1261,7 +1261,7 @@ class FITS_rec(np.recarray):\n \n         # Replace exponent separator in floating point numbers\n         if 'D' in format:\n-            output_field.replace(encode_ascii('E'), encode_ascii('D'))\n+            output_field = output_field.replace(encode_ascii('E'), encode_ascii('D'))\n \n \n def _get_recarray_field(array, key):\n"
+      },
+      "comparison_outcome": "SWErank Oracle Only (Fixed)",
+      "timestamp": "2026-11-20T05:44:36.172470"
+    }
+  ]
+}

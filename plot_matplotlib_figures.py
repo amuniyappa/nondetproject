@@ -46,23 +46,23 @@ plt.rcParams.update({
 MODELS = [
     "Agentless (GPT-4o)",
     "Agentless (Qwen 14B)",
-    "SWErankLLM-Small (7B)",
     "SWErank Oracle + Qwen 14B",
+    "SWERankEmbed-Large + SWERankLLM-Small",
 ]
-COLORS = ["#1f77b4", "#ff7f0e", "#9467bd", "#2ca02c"]
+COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd"]
 
 METRICS_DATA = {
-    "File FL (%)": [69.7, 52.3, 78.1, 100.0],
-    "Function FL (%)": [52.0, 45.0, 79.6, 100.0],
-    "Line FL (%)": [35.3, 34.7, np.nan, 90.9],
-    "Valid Diff (%)": [70.0, 61.7, np.nan, 64.7],
-    "Resolve Rate (%)": [32.0, 24.7, np.nan, 38.7],
+    "File FL (%)": [69.7, 52.3, 100.0, 74.5],
+    "Function FL (%)": [52.0, 45.0, 100.0, 79.2],
+    "Line FL (%)": [35.3, 34.7, 90.9, 90.9],
+    "Valid Diff (%)": [70.0, 61.7, 64.7, 73.4],
+    "Resolve Rate (%)": [32.0, 24.7, 38.7, 32.5],
 }
 
 
 def plot_figure1_paper_metrics():
     """Figure 1: Core Agentless Paper Metrics Grouped Bar Chart."""
-    fig, ax = plt.subplots(figsize=(11, 6))
+    fig, ax = plt.subplots(figsize=(12, 6.2))
     categories = [
         "File\n(File@1)",
         "Function\n(Function@5)",
@@ -74,14 +74,13 @@ def plot_figure1_paper_metrics():
 
     y_gpt = [69.7, 52.0, 35.3, 32.0]
     y_qwen = [52.3, 45.0, 34.7, 24.7]
-    y_swerank = [78.1, 79.6, np.nan, np.nan]
     y_oracle = [100.0, 100.0, 90.9, 38.7]
+    y_swerank = [74.5, 79.2, 90.9, 32.5]
 
     b1 = ax.bar(x - 1.5*width, y_gpt, width, label="Agentless (GPT-4o)", color=COLORS[0], alpha=0.9, edgecolor="black", linewidth=0.5)
     b2 = ax.bar(x - 0.5*width, y_qwen, width, label="Agentless (Qwen 2.5 14B)", color=COLORS[1], alpha=0.9, edgecolor="black", linewidth=0.5)
-    b3 = ax.bar(x + 0.5*width, y_swerank, width, label="SWErankLLM-Small (7B)", color=COLORS[2], alpha=0.9, edgecolor="black", linewidth=0.5)
-    b4 = ax.bar(x + 1.5*width, y_oracle, width, label="SWErank Oracle + Qwen 14B", color=COLORS[3], alpha=0.9, edgecolor="black", linewidth=0.5)
-
+    b3 = ax.bar(x + 0.5*width, y_oracle, width, label="SWErank Oracle + Qwen 14B", color=COLORS[2], alpha=0.9, edgecolor="black", linewidth=0.5)
+    b4 = ax.bar(x + 1.5*width, y_swerank, width, label="SWERankEmbed-Large + SWERankLLM-Small", color=COLORS[3], alpha=0.9, edgecolor="black", linewidth=0.5)
     # Value labels
     for bars in [b1, b2, b3, b4]:
         for bar in bars:
@@ -108,6 +107,50 @@ def plot_figure1_paper_metrics():
     fig.savefig(os.path.join(OUTPUT_DIR, "figure1_paper_metrics.pdf"))
     plt.close()
     print("✓ Figure 1 saved.")
+
+
+def plot_figure1_no_oracle():
+    """Figure 1 (No Oracle): 3-Model Comparison Grouped Bar Chart."""
+    fig, ax = plt.subplots(figsize=(10.5, 6))
+    categories = [
+        "File\n(File@1)",
+        "Function\n(Function@5)",
+        "Line\n(Line Overlap)",
+        "Resolve Rate\n(% Resolved)",
+    ]
+    x = np.arange(len(categories))
+    width = 0.24
+
+    y_gpt = [69.7, 52.0, 35.3, 32.0]
+    y_qwen = [52.3, 45.0, 34.7, 24.7]
+    y_swerank = [74.5, 79.2, 90.9, 32.5]
+
+    colors = ["#1f77b4", "#ff7f0e", "#9467bd"]
+
+    b1 = ax.bar(x - width, y_gpt, width, label="Agentless (GPT-4o)", color=colors[0], alpha=0.9, edgecolor="black", linewidth=0.5)
+    b2 = ax.bar(x, y_qwen, width, label="Agentless (Qwen 2.5 14B)", color=colors[1], alpha=0.9, edgecolor="black", linewidth=0.5)
+    b3 = ax.bar(x + width, y_swerank, width, label="SWERankEmbed-Large + SWERankLLM-Small", color=colors[2], alpha=0.9, edgecolor="black", linewidth=0.5)
+
+    for bars in [b1, b2, b3]:
+        for bar in bars:
+            height = bar.get_height()
+            if not np.isnan(height) and height > 0:
+                ax.annotate(f"{height:.1f}%",
+                            xy=(bar.get_x() + bar.get_width() / 2, height),
+                            xytext=(0, 3), textcoords="offset points",
+                            ha="center", va="bottom", fontsize=10, fontweight="bold")
+
+    ax.set_ylabel("Accuracy / Rate (%)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(categories, fontweight="semibold")
+    ax.set_ylim(0, 110)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="upper right")
+    plt.tight_layout()
+
+    fig.savefig(os.path.join(OUTPUT_DIR, "figure1_no_oracle.png"), dpi=300)
+    fig.savefig(os.path.join(OUTPUT_DIR, "figure1_no_oracle.pdf"))
+    plt.close()
+    print("✓ Figure 1 (No Oracle) saved.")
 
 
 def plot_figure2_funnel():
@@ -213,6 +256,7 @@ def main():
     print(" 📊 GENERATING MATPLOTLIB REPORT FIGURES (PNG & PDF)")
     print("========================================================================")
     plot_figure1_paper_metrics()
+    plot_figure1_no_oracle()
     plot_figure2_funnel()
     plot_figure3_efficiency()
     plot_figure4_synergy()

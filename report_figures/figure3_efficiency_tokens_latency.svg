@@ -13,15 +13,18 @@
 <line x1="90" y1="107.77777777777777" x2="445.0" y2="107.77777777777777" stroke="#e5e7eb" stroke-width="1" />
 <text x="80" y="111.77777777777777" text-anchor="end" font-size="11" fill="#6b7280">80k</text>
 <line x1="90" y1="410" x2="445.0" y2="410" stroke="#374151" stroke-width="2" />
-<rect x="105.0" y="114.70622222222221" width="88.33333333333333" height="295.2937777777778" fill="#1f77b4" rx="4" />
-<text x="149.16666666666666" y="108.70622222222221" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">78,166</text>
-<text x="149.16666666666666" y="430" text-anchor="middle" font-size="11" fill="#4b5563">Agentless (Qwen)</text>
-<rect x="223.33333333333331" y="339.66155555555554" width="88.33333333333333" height="70.33844444444445" fill="#ff7f0e" rx="4" />
-<text x="267.5" y="333.66155555555554" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">18,619</text>
-<text x="267.5" y="430" text-anchor="middle" font-size="11" fill="#4b5563">Agentless (Qwen)</text>
-<rect x="341.66666666666663" y="396.77777777777777" width="88.33333333333333" height="13.222222222222223" fill="#2ca02c" rx="4" />
-<text x="385.8333333333333" y="390.77777777777777" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">3,500</text>
-<text x="385.8333333333333" y="430" text-anchor="middle" font-size="11" fill="#4b5563">SWErank (Oracle)</text>
+<rect x="105.0" y="114.70622222222221" width="58.75" height="295.2937777777778" fill="#1f77b4" rx="4" />
+<text x="134.375" y="108.70622222222221" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">78,166</text>
+<text x="134.375" y="430" text-anchor="middle" font-size="11" fill="#4b5563">Agentless (Qwen)</text>
+<rect x="193.75" y="339.66155555555554" width="58.75" height="70.33844444444445" fill="#ff7f0e" rx="4" />
+<text x="223.125" y="333.66155555555554" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">18,619</text>
+<text x="223.125" y="430" text-anchor="middle" font-size="11" fill="#4b5563">Agentless (Qwen)</text>
+<rect x="282.5" y="396.77777777777777" width="58.75" height="13.222222222222223" fill="#2ca02c" rx="4" />
+<text x="311.875" y="390.77777777777777" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">3,500</text>
+<text x="311.875" y="430" text-anchor="middle" font-size="11" fill="#4b5563">SWErank (Oracle)</text>
+<rect x="371.25" y="369.59288888888887" width="58.75" height="40.407111111111114" fill="#9467bd" rx="4" />
+<text x="400.625" y="363.59288888888887" text-anchor="middle" font-size="11" font-weight="bold" fill="#374151">10,696</text>
+<text x="400.625" y="430" text-anchor="middle" font-size="11" fill="#4b5563">SWERankEmbed-Large (Qwen)</text>
 <text x="682.5" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#374151">Latency (s) vs. Resolve Rate (%)</text>
 <line x1="505.0" y1="410.0" x2="860.0" y2="410.0" stroke="#e5e7eb" stroke-width="1" />
 <text x="495.0" y="414.0" text-anchor="end" font-size="11" fill="#6b7280">10%</text>
@@ -48,10 +51,14 @@
 <text x="824.1055555555556" y="271.05" text-anchor="middle" font-size="12" font-weight="bold" fill="#ff7f0e">24.7%</text>
 <circle cx="552.3333333333334" cy="166.04999999999998" r="10" fill="#2ca02c" stroke="#ffffff" stroke-width="2" />
 <text x="552.3333333333334" y="152.04999999999998" text-anchor="middle" font-size="12" font-weight="bold" fill="#2ca02c">38.7%</text>
+<circle cx="509.5361111111111" cy="218.75" r="10" fill="#9467bd" stroke="#ffffff" stroke-width="2" />
+<text x="509.5361111111111" y="204.75" text-anchor="middle" font-size="12" font-weight="bold" fill="#9467bd">32.5%</text>
 <rect x="130.0" y="470" width="14" height="14" fill="#1f77b4" rx="3" />
 <text x="150.0" y="482" font-size="11" font-weight="500" fill="#374151">Agentless (GPT-4o)</text>
 <rect x="350.0" y="470" width="14" height="14" fill="#ff7f0e" rx="3" />
 <text x="370.0" y="482" font-size="11" font-weight="500" fill="#374151">Agentless (Qwen 2.5 14B)</text>
 <rect x="570.0" y="470" width="14" height="14" fill="#2ca02c" rx="3" />
 <text x="590.0" y="482" font-size="11" font-weight="500" fill="#374151">SWErank Oracle + Qwen 14B</text>
+<rect x="790.0" y="470" width="14" height="14" fill="#9467bd" rx="3" />
+<text x="810.0" y="482" font-size="11" font-weight="500" fill="#374151">SWERankEmbed-Large + SWERankLLM-Small</text>
 </svg>

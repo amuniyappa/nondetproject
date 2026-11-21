@@ -19,29 +19,29 @@
 <text x="124.5" y="135.04999999999998" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">69.7%</text>
 <rect x="147.5" y="201.95" width="34" height="183.05" fill="#ff7f0e" rx="4" opacity="0.9" />
 <text x="164.5" y="195.95" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">52.3%</text>
-<rect x="187.5" y="111.65000000000003" width="34" height="273.34999999999997" fill="#9467bd" rx="4" opacity="0.9" />
-<text x="204.5" y="105.65000000000003" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">78.1%</text>
-<rect x="227.5" y="35.0" width="34" height="350.0" fill="#2ca02c" rx="4" opacity="0.9" />
-<text x="244.5" y="29.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">100.0%</text>
+<rect x="187.5" y="35.0" width="34" height="350.0" fill="#2ca02c" rx="4" opacity="0.9" />
+<text x="204.5" y="29.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">100.0%</text>
+<rect x="227.5" y="124.25" width="34" height="260.75" fill="#9467bd" rx="4" opacity="0.9" />
+<text x="244.5" y="118.25" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">74.5%</text>
 <text x="402.5" y="405" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">Function</text>
 <text x="402.5" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="#6b7280">(Function@5)</text>
 <rect x="322.5" y="203.0" width="34" height="182.0" fill="#1f77b4" rx="4" opacity="0.9" />
 <text x="339.5" y="197.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">52.0%</text>
 <rect x="362.5" y="227.5" width="34" height="157.5" fill="#ff7f0e" rx="4" opacity="0.9" />
 <text x="379.5" y="221.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">45.0%</text>
-<rect x="402.5" y="106.54000000000002" width="34" height="278.46" fill="#9467bd" rx="4" opacity="0.9" />
-<text x="419.5" y="100.54000000000002" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">79.6%</text>
-<rect x="442.5" y="35.0" width="34" height="350.0" fill="#2ca02c" rx="4" opacity="0.9" />
-<text x="459.5" y="29.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">100.0%</text>
+<rect x="402.5" y="35.0" width="34" height="350.0" fill="#2ca02c" rx="4" opacity="0.9" />
+<text x="419.5" y="29.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">100.0%</text>
+<rect x="442.5" y="107.80000000000001" width="34" height="277.2" fill="#9467bd" rx="4" opacity="0.9" />
+<text x="459.5" y="101.80000000000001" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">79.2%</text>
 <text x="617.5" y="405" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">Line</text>
 <text x="617.5" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="#6b7280">(Line Overlap)</text>
 <rect x="537.5" y="261.45" width="34" height="123.55" fill="#1f77b4" rx="4" opacity="0.9" />
 <text x="554.5" y="255.45" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">35.3%</text>
 <rect x="577.5" y="263.54999999999995" width="34" height="121.45000000000002" fill="#ff7f0e" rx="4" opacity="0.9" />
 <text x="594.5" y="257.54999999999995" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">34.7%</text>
-<line x1="623.5" y1="385" x2="645.5" y2="385" stroke="#d1d5db" stroke-width="2" />
-<text x="634.5" y="379" text-anchor="middle" font-size="11" font-weight="500" fill="#9ca3af">—</text>
-<rect x="657.5" y="66.84999999999997" width="34" height="318.15000000000003" fill="#2ca02c" rx="4" opacity="0.9" />
+<rect x="617.5" y="66.84999999999997" width="34" height="318.15000000000003" fill="#2ca02c" rx="4" opacity="0.9" />
+<text x="634.5" y="60.849999999999966" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">90.9%</text>
+<rect x="657.5" y="66.84999999999997" width="34" height="318.15000000000003" fill="#9467bd" rx="4" opacity="0.9" />
 <text x="674.5" y="60.849999999999966" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">90.9%</text>
 <text x="832.5" y="405" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">Resolve Rate</text>
 <text x="832.5" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="#6b7280">(% Resolved)</text>
@@ -49,16 +49,16 @@
 <text x="769.5" y="267.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">32.0%</text>
 <rect x="792.5" y="298.55" width="34" height="86.45" fill="#ff7f0e" rx="4" opacity="0.9" />
 <text x="809.5" y="292.55" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">24.7%</text>
-<line x1="838.5" y1="385" x2="860.5" y2="385" stroke="#d1d5db" stroke-width="2" />
-<text x="849.5" y="379" text-anchor="middle" font-size="11" font-weight="500" fill="#9ca3af">—</text>
-<rect x="872.5" y="249.54999999999998" width="34" height="135.45000000000002" fill="#2ca02c" rx="4" opacity="0.9" />
-<text x="889.5" y="243.54999999999998" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">38.7%</text>
-<rect x="35.0" y="442" width="16" height="16" fill="#1f77b4" rx="3" />
-<text x="57.0" y="454" font-size="11.5" font-weight="500" fill="#374151">Agentless (GPT-4o)</text>
-<rect x="262.5" y="442" width="16" height="16" fill="#ff7f0e" rx="3" />
-<text x="284.5" y="454" font-size="11.5" font-weight="500" fill="#374151">Agentless (Qwen 2.5 14B)</text>
-<rect x="490.0" y="442" width="16" height="16" fill="#9467bd" rx="3" />
-<text x="512.0" y="454" font-size="11.5" font-weight="500" fill="#374151">SWErankLLM-Small (7B)</text>
-<rect x="717.5" y="442" width="16" height="16" fill="#2ca02c" rx="3" />
-<text x="739.5" y="454" font-size="11.5" font-weight="500" fill="#374151">SWErank Oracle + Qwen 14B</text>
+<rect x="832.5" y="249.54999999999998" width="34" height="135.45000000000002" fill="#2ca02c" rx="4" opacity="0.9" />
+<text x="849.5" y="243.54999999999998" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">38.7%</text>
+<rect x="872.5" y="271.25" width="34" height="113.75" fill="#9467bd" rx="4" opacity="0.9" />
+<text x="889.5" y="265.25" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#374151">32.5%</text>
+<rect x="60.6" y="442" width="16" height="16" fill="#1f77b4" rx="3" />
+<text x="82.6" y="454" font-size="11.5" font-weight="500" fill="#374151">Agentless (GPT-4o)</text>
+<rect x="227.2" y="442" width="16" height="16" fill="#ff7f0e" rx="3" />
+<text x="249.2" y="454" font-size="11.5" font-weight="500" fill="#374151">Agentless (Qwen 2.5 14B)</text>
+<rect x="434.0" y="442" width="16" height="16" fill="#2ca02c" rx="3" />
+<text x="456.0" y="454" font-size="11.5" font-weight="500" fill="#374151">SWErank Oracle + Qwen 14B</text>
+<rect x="647.5" y="442" width="16" height="16" fill="#9467bd" rx="3" />
+<text x="669.5" y="454" font-size="11.5" font-weight="500" fill="#374151">SWERankEmbed-Large + SWERankLLM-Small</text>
 </svg>

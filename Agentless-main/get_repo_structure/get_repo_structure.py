@@ -45,21 +45,38 @@ def checkout_commit(repo_path, commit_id):
 
 
 def clone_repo(repo_name, repo_playground):
-    try:
+    repo_cache_dir = os.path.abspath(
+        os.path.join("playground", ".repo_cache", repo_name.replace("/", "__"))
+    )
+    dest_dir = f"{repo_playground}/{repo_to_top_folder[repo_name]}"
+    if os.path.exists(repo_cache_dir):
+        try:
+            print(f"Cloning from local cache {repo_cache_dir} to {dest_dir}...")
+            subprocess.run(["git", "clone", repo_cache_dir, dest_dir], check=True)
+            return
+        except Exception as e:
+            print(f"Local clone failed ({e}), attempting network clone...")
 
+    try:
         print(
-            f"Cloning repository from https://github.com/{repo_name}.git to {repo_playground}/{repo_to_top_folder[repo_name]}..."
+            f"Cloning repository from https://github.com/{repo_name}.git to {dest_dir}..."
         )
         subprocess.run(
             [
                 "git",
                 "clone",
                 f"https://github.com/{repo_name}.git",
-                f"{repo_playground}/{repo_to_top_folder[repo_name]}",
+                dest_dir,
             ],
             check=True,
         )
         print("Repository cloned successfully.")
+        if not os.path.exists(repo_cache_dir):
+            try:
+                os.makedirs(os.path.dirname(repo_cache_dir), exist_ok=True)
+                subprocess.run(["git", "clone", "--mirror", dest_dir, repo_cache_dir], check=False)
+            except Exception:
+                pass
     except subprocess.CalledProcessError as e:
         print(f"An error occurred while running git command: {e}")
     except Exception as e:
@@ -69,29 +86,42 @@ def clone_repo(repo_name, repo_playground):
 def get_project_structure_from_scratch(
     repo_name, commit_id, instance_id, repo_playground
 ):
+    cache_dir = os.path.join(repo_playground, ".structure_cache")
+    cache_file = os.path.join(cache_dir, f"{instance_id}.json")
+    if os.path.exists(cache_file):
+        try:
+            with open(cache_file, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
 
-    # Generate a temperary folder and add uuid to avoid collision
-    repo_playground = os.path.join(repo_playground, str(uuid.uuid4()))
+    # Generate a temporary folder and add uuid to avoid collision
+    temp_playground = os.path.join(repo_playground, str(uuid.uuid4()))
+    os.makedirs(temp_playground, exist_ok=True)
 
-    # assert playground doesn't exist
-    assert not os.path.exists(repo_playground), f"{repo_playground} already exists"
+    clone_repo(repo_name, temp_playground)
+    dest_dir = f"{temp_playground}/{repo_to_top_folder[repo_name]}"
+    checkout_commit(dest_dir, commit_id)
+    structure = create_structure(dest_dir)
+    subprocess.run(["rm", "-rf", dest_dir], check=True)
+    try:
+        os.rmdir(temp_playground)
+    except Exception:
+        pass
 
-    # create playground
-    os.makedirs(repo_playground)
-
-    clone_repo(repo_name, repo_playground)
-    checkout_commit(f"{repo_playground}/{repo_to_top_folder[repo_name]}", commit_id)
-    structure = create_structure(f"{repo_playground}/{repo_to_top_folder[repo_name]}")
-    # clean up
-    subprocess.run(
-        ["rm", "-rf", f"{repo_playground}/{repo_to_top_folder[repo_name]}"], check=True
-    )
     d = {
         "repo": repo_name,
         "base_commit": commit_id,
         "structure": structure,
         "instance_id": instance_id,
     }
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        with open(cache_file, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+    except Exception:
+        pass
+
     return d
 
 

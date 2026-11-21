@@ -1,0 +1,27 @@
+# Large Data & Model Caches
+*.sqlite
+*.sqlite3
+*.db
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Large Directories
+playground/
+datasets/
+agentless_swebench_lite/
+Qwen3-8B-AWQ/
+
+# Python & System caches
+__pycache__/
+*.py[cod]
+*$py.class
+.cache/
+.DS_Store
+*.log
