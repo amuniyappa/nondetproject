@@ -1,0 +1,152 @@
+{
+  "astropy__astropy-14365": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "astropy__astropy-14365",
+    "model_patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 83a4f004a..a8269648a 100755\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -69,7 +69,7 @@ def _line_type(line, delimiter=None):\n     _data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"\n     _type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n     _line_type_re = re.compile(_type_re)\n-    line = line.strip()\n+    line = line.upper()\n     if not line:\n         return \"comment\"\n     match = _line_type_re.match(line)\n@@ -268,7 +268,7 @@ def _get_tables_from_qdp_file(qdp_file, input_colnames=None, delimiter=None):\n     current_rows = None\n \n     for line, datatype in zip(lines, contents):\n-        line = line.strip().lstrip(\"!\")\n+        line = line.upper()\n         # Is this a comment?\n         if datatype == \"comment\":\n             comment_text += line + \"\\n\"\n@@ -445,7 +445,7 @@ def _write_table_qdp(table, filename=None, err_specs=None):\n \n     if \"initial_comments\" in table.meta and table.meta[\"initial_comments\"] != []:\n         for line in table.meta[\"initial_comments\"]:\n-            line = line.strip()\n+            line = line.upper()\n             if not line.startswith(\"!\"):\n                 line = \"!\" + line\n             print(line, file=fobj)\n@@ -464,7 +464,7 @@ def _write_table_qdp(table, filename=None, err_specs=None):\n \n     if \"comments\" in table.meta and table.meta[\"comments\"] != []:\n         for line in table.meta[\"comments\"]:\n-            line = line.strip()\n+            line = line.upper()\n             if not line.startswith(\"!\"):\n                 line = \"!\" + line\n             print(line, file=fobj)\n"
+  },
+  "astropy__astropy-14995": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "astropy__astropy-14995",
+    "model_patch": ""
+  },
+  "astropy__astropy-6938": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "astropy__astropy-6938",
+    "model_patch": "diff --git a/astropy/io/fits/fitsrec.py b/astropy/io/fits/fitsrec.py\nindex 574b4073b..cb79142dc 100755\n--- a/astropy/io/fits/fitsrec.py\n+++ b/astropy/io/fits/fitsrec.py\n@@ -1261,7 +1261,7 @@ class FITS_rec(np.recarray):\n \n         # Replace exponent separator in floating point numbers\n         if 'D' in format:\n-            output_field.replace(encode_ascii('E'), encode_ascii('D'))\n+            output_field = output_field.replace(encode_ascii('E'), encode_ascii('D'))\n \n \n def _get_recarray_field(array, key):\n"
+  },
+  "django__django-11019": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "django__django-11019",
+    "model_patch": ""
+  },
+  "django__django-11039": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "django__django-11039",
+    "model_patch": ""
+  },
+  "django__django-11133": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "django__django-11133",
+    "model_patch": "diff --git a/django/http/response.py b/django/http/response.py\nindex 6a84e193ba..669b495dcb 100755\n--- a/django/http/response.py\n+++ b/django/http/response.py\n@@ -287,7 +287,7 @@ class HttpResponse(HttpResponseBase):\n     def __init__(self, content=b'', *args, **kwargs):\n         super().__init__(*args, **kwargs)\n         # Content is a bytestring. See the `content` property methods.\n-        self.content = content\n+        self.content = bytes(content) if isinstance(content, memoryview) else content\n \n     def __repr__(self):\n         return '<%(cls)s status_code=%(status_code)d%(content_type)s>' % {\n"
+  },
+  "django__django-15498": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "django__django-15498",
+    "model_patch": "diff --git a/django/middleware/http.py b/django/middleware/http.py\nindex 84c5466bb6..07948d58f3 100755\n--- a/django/middleware/http.py\n+++ b/django/middleware/http.py\n@@ -14,6 +14,8 @@ class ConditionalGetMiddleware(MiddlewareMixin):\n         # It's too late to prevent an unsafe request with a 412 response, and\n         # for a HEAD request, the response body is always empty so computing\n         # an accurate ETag isn't possible.\n+        if not request.headers.get(\"If-Modified-Since\"): \n+            return response\n         if request.method != \"GET\":\n             return response\n \n"
+  },
+  "mwaskom__seaborn-3010": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "mwaskom__seaborn-3010",
+    "model_patch": ""
+  },
+  "mwaskom__seaborn-3407": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "mwaskom__seaborn-3407",
+    "model_patch": ""
+  },
+  "pallets__flask-4992": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pallets__flask-4992",
+    "model_patch": ""
+  },
+  "pallets__flask-5063": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pallets__flask-5063",
+    "model_patch": ""
+  },
+  "psf__requests-2317": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "psf__requests-2317",
+    "model_patch": "diff --git a/requests/sessions.py b/requests/sessions.py\nindex d701ff2..72edf68 100755\n--- a/requests/sessions.py\n+++ b/requests/sessions.py\n@@ -425,7 +425,7 @@ class Session(SessionRedirectMixin):\n             If Tuple, ('cert', 'key') pair.\n         \"\"\"\n \n-        method = builtin_str(method)\n+        method = method if isinstance(method, str) else method.decode()\n \n         # Create the Request.\n         req = Request(\n"
+  },
+  "pydata__xarray-3364": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pydata__xarray-3364",
+    "model_patch": ""
+  },
+  "pydata__xarray-5131": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pydata__xarray-5131",
+    "model_patch": ""
+  },
+  "pylint-dev__pylint-5859": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pylint-dev__pylint-5859",
+    "model_patch": ""
+  },
+  "pylint-dev__pylint-6506": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pylint-dev__pylint-6506",
+    "model_patch": ""
+  },
+  "pylint-dev__pylint-7080": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pylint-dev__pylint-7080",
+    "model_patch": ""
+  },
+  "pytest-dev__pytest-11143": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pytest-dev__pytest-11143",
+    "model_patch": ""
+  },
+  "pytest-dev__pytest-11148": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pytest-dev__pytest-11148",
+    "model_patch": ""
+  },
+  "pytest-dev__pytest-5495": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "pytest-dev__pytest-5495",
+    "model_patch": ""
+  },
+  "scikit-learn__scikit-learn-10508": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "scikit-learn__scikit-learn-10508",
+    "model_patch": ""
+  },
+  "scikit-learn__scikit-learn-10949": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "scikit-learn__scikit-learn-10949",
+    "model_patch": ""
+  },
+  "scikit-learn__scikit-learn-11040": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "scikit-learn__scikit-learn-11040",
+    "model_patch": ""
+  },
+  "sphinx-doc__sphinx-10325": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sphinx-doc__sphinx-10325",
+    "model_patch": "diff --git a/doc/conf.py b/doc/conf.py\nindex af84b2f5d..a680de285 100755\n--- a/doc/conf.py\n+++ b/doc/conf.py\n@@ -184,3 +184,4 @@ def setup(app):\n     app.info = lambda *args, **kwargs: logger.info(*args, **kwargs)\n     app.warn = lambda *args, **kwargs: logger.warning(*args, **kwargs)\n     app.debug = lambda *args, **kwargs: logger.debug(*args, **kwargs)\n+:inherited-members: ignore=list\n"
+  },
+  "sphinx-doc__sphinx-11445": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sphinx-doc__sphinx-11445",
+    "model_patch": ""
+  },
+  "sphinx-doc__sphinx-7686": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sphinx-doc__sphinx-7686",
+    "model_patch": ""
+  },
+  "sympy__sympy-12454": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sympy__sympy-12454",
+    "model_patch": "diff --git a/sympy/matrices/matrices.py b/sympy/matrices/matrices.py\nindex 90ea232fa..c600fe88e 100755\n--- a/sympy/matrices/matrices.py\n+++ b/sympy/matrices/matrices.py\n@@ -1112,7 +1112,7 @@ def is_upper(self):\n         \"\"\"\n         return all(self[i, j].is_zero\n                    for i in range(1, self.rows)\n-                   for j in range(i))\n+                   for j in range(min(i, self.cols)))\n \n     @property\n     def is_zero(self):\n"
+  },
+  "sympy__sympy-13043": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sympy__sympy-13043",
+    "model_patch": ""
+  },
+  "sympy__sympy-13177": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sympy__sympy-13177",
+    "model_patch": ""
+  },
+  "sympy__sympy-13437": {
+    "model_name_or_path": "openai/qwen2.5-coder-14b-instruct",
+    "instance_id": "sympy__sympy-13437",
+    "model_patch": ""
+  }
+}

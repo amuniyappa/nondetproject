@@ -1,0 +1,32 @@
+# Local Qwen 2.5 14B (LM Studio) override for mini-swe-agent on SWE-bench Lite
+# Layer on top of built-in swebench_backticks.yaml:
+#   mini-extra swebench -c swebench_backticks.yaml -c mini_swe_qwen_local.yaml ...
+
+agent:
+  step_limit: 50                  # Allow up to 50 multi-turn iterations per task
+  cost_limit: 0.0                 # Disable dollar cap (local compute)
+  wall_time_limit_seconds: 600    # 10-minute safety timeout per task
+  max_consecutive_format_errors: 4
+
+environment:
+  environment_class: docker
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+    BASH_ENV: /root/.bashrc       # Ensure conda `testbed` environment activates cleanly
+
+model:
+  model_class: litellm_textbased
+  model_name: "openai/qwen2.5-coder-14b-instruct"
+  cost_tracking: "ignore_errors"
+  model_kwargs:
+    custom_llm_provider: "openai"
+    api_base: "http://127.0.0.1:1234/v1"
+    api_key: "lm-studio"
+    temperature: 0.2              # Slight sampling breaks deterministic repeat loops
+    max_tokens: 2048
+    drop_params: true

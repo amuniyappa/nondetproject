@@ -11,12 +11,14 @@
 *.tar
 *.tar.gz
 *.7z
+*.traj.json
 
 # Large Directories
 playground/
 datasets/
 agentless_swebench_lite/
 Qwen3-8B-AWQ/
+paperfiles/acmart-primary/
 
 # Python & System caches
 __pycache__/

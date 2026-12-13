@@ -1,0 +1,12 @@
+========================================================================
+ mini-swe-agent (Qwen 2.5 14B) — 30 SWERank-Solved Tasks (30/30 done)
+========================================================================
+ SWERank + Agentless (Qwen 14B) : 30/30 (100.0%)
+ Agentless Baseline  (Qwen 14B) : 14/30 ( 46.7%)
+ mini-swe-agent      (Qwen 14B) :  4/30 ( 13.3%)
+------------------------------------------------------------------------
+ mini-swe-agent Valid Diffs     :  7/30 ( 23.3%)
+ mini-swe-agent Touches GT File :  5/30 ( 16.7%)
+ mini-swe-agent Avg Turns/Task  : 29.0
+ Exit Status Breakdown          : {'Submitted': 9, 'TimeExceeded': 17, 'LimitsExceeded': 4}
+ mini-swe-agent Resolved IDs    : ['astropy__astropy-14365', 'astropy__astropy-6938', 'psf__requests-2317', 'sympy__sympy-12454']

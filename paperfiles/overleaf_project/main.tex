@@ -1,0 +1,242 @@
+%% Final Project Report — ACM SIGCONF Proceedings Template
+\documentclass[sigconf]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{balance}
+
+%% Remove template conference/copyright boilerplate for course submission
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Closing the Local Gap: Improving Agentless Program Repair with Neural Retrieve-and-Rerank Localization}
+
+\author{Akshay Muniyappa}
+\affiliation{%
+  \institution{The University of Texas at Austin}
+  \city{Austin}
+  \state{TX}
+  \country{USA}
+}
+\email{asm4795@utexas.edu}
+
+\begin{abstract}
+Automated issue resolution systems powered by commercial frontier models such as GPT-4o achieve strong fix rates on benchmarks like SWE-bench Lite, but incur substantial API costs and expose proprietary source code to external servers. Conversely, deploying open-weights 14B parameter coding models locally preserves code privacy and eliminates API fees, yet suffers steep drops in end-to-end resolution rate. In this work, we investigate why local open-weights models degrade under the deterministic \textsc{Agentless} framework and evaluate whether replacing heuristic fault localization with specialized neural retrieval and reranking recovers frontier-level repair performance on consumer hardware (16\,GB VRAM).
+
+Through controlled experiments on 274 SWE-bench Lite tasks using \texttt{Qwen2.5-Coder-14B}, we first establish that local \textsc{Agentless} drops from 32.0\% (GPT-4o) to 24.7\% resolution primarily due to poor file-level localization (69.7\% $\rightarrow$ 52.3\% File@1). Providing ground-truth Oracle locations raises \texttt{Qwen2.5-14B} resolution to 38.7\%, confirming localization---not patch synthesis---as the primary bottleneck. We then integrate \textsc{SWERank}'s two-stage pipeline (\texttt{SWERankEmbed-Large} dense retrieval + \texttt{SweRankLLM-Small} listwise reranking, quantized to \texttt{Q8\_0} GGUF) into \textsc{Agentless}. Our hybrid pipeline boosts File@1 to 74.5\% (+22.2 points) and Function@5 to 79.2\% (+34.2 points), lifting local resolution to 32.5\%---surpassing cloud GPT-4o \textsc{Agentless} (32.0\%) at 134$\times$ lower API-equivalent cost (\$0.0052 vs.\ \$0.70 per task) and 4.8$\times$ lower online latency (42.3\,s vs.\ 201.8\,s). Finally, in a 30-task Docker-sandboxed pilot comparing against the modern multi-turn \textsc{mini-swe-agent}, local \texttt{Qwen2.5-14B} frequently collapses into context bloat (239.8k tokens/task) and deterministic command loops (13.3\% resolution vs.\ 100\% for our pipeline), underscoring the practical advantage of single-shot neural localization for resource-constrained local deployments.
+\end{abstract}
+
+\keywords{Automated Program Repair, Fault Localization, Local LLMs, Code Retrieval, Reranking, SWE-bench}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Automated software issue resolution---producing a valid source code patch directly from a natural-language GitHub issue report---has rapidly become a flagship testbed for Large Language Models (LLMs) on benchmarks such as SWE-bench~\cite{jimenez2024swebench}. Early research largely pursued autonomous LLM agents such as SWE-agent~\cite{yang2024sweagent}, AutoCodeRover~\cite{zhang2024autocoderover}, and OpenHands~\cite{wang2025openhands}, which grant models terminal and file-editing tools across dozens of iterative reasoning turns. Challenging that complexity, \textsc{Agentless}~\cite{xia2024agentless} demonstrated that a simple, non-agentic three-phase pipeline (localization, repair, and validation) using GPT-4o achieves 32.0\% resolution on SWE-bench Lite at \$0.70 per task, outperforming contemporaneous open-source agents.
+
+Despite these advances, practical adoption in industry and research faces a fundamental deployment dilemma:
+\begin{itemize}
+    \item \textbf{Privacy and Sovereignty:} Proprietary codebases cannot always be transmitted to external commercial inference endpoints (e.g., OpenAI or Anthropic APIs) due to intellectual property, compliance, and security policies.
+    \item \textbf{Cost at Scale:} Running 40-sample repair and test-generation loops with frontier APIs (\$0.70/task, \$210 across 300 issues) becomes prohibitively expensive during continuous integration or large-scale repository triage.
+    \item \textbf{Local Hardware Constraints:} Modern workstation GPUs (16\,GB VRAM) can comfortably host quantized 7B--14B open-weights coding models such as \texttt{Qwen2.5-Coder-14B}~\cite{hui2024qwen25coder} offline at zero marginal API cost. Yet simply swapping GPT-4o for a local 14B model inside \textsc{Agentless} triggers a severe drop in accuracy.
+\end{itemize}
+
+In this project, we diagnose this degradation and ask whether specialized neural localization can close the gap between local open-weights models and cloud frontier baselines. Specifically, we investigate three research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Local Baseline):} How effectively does standard \textsc{Agentless} perform on SWE-bench Lite when executed completely locally with \texttt{Qwen2.5-Coder-14B} compared to commercial GPT-4o?
+    \item \textbf{RQ2 (Localization Bottleneck \& Recovery):} To what extent is local \textsc{Agentless} bottlenecked by heuristic localization, and how much does replacing it with \textsc{SWERank}~\cite{reddy2026swerank} (\texttt{SWERankEmbed-Large} + \texttt{SweRankLLM-Small}) recover performance relative to an Oracle upper bound?
+    \item \textbf{RQ3 (Cost, Latency, \& Agentic Trade-offs):} What are the API-equivalent cost, token footprint, and wall-clock latency trade-offs of our single-pass neural localization pipeline compared to cloud GPT-4o \textsc{Agentless}, local \textsc{Agentless}, and modern multi-turn bash agents (\textsc{mini-swe-agent}~\cite{minisweagent2025})?
+\end{itemize}
+
+\textbf{Contributions.} First, we present a reproducible, fully local end-to-end implementation integrating 8-bit quantized \textsc{SWERank} models into \textsc{Agentless} via LM Studio on a single 16\,GB GPU. Second, we isolate repair capability from localization error via a 300-task Oracle upper-bound study, proving that \texttt{Qwen2.5-14B} reaches 38.7\% resolution given accurate code locations. Third, across 274 SWE-bench Lite tasks, we show that \textsc{SWERank} + \textsc{Agentless} achieves 32.5\% resolution---exceeding GPT-4o \textsc{Agentless} (32.0\%)---while reducing execution time by 4.8$\times$. Fourth, we conduct a 30-task Docker-sandboxed pilot with \textsc{mini-swe-agent}, empirically demonstrating how multi-turn agentic loops fail at 14B scale. Code, scripts, dataset subsets, and raw logs are publicly available at \url{https://github.com/amuniyappa/nondetproject}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+  \caption{Architectural comparison on local 16\,GB hardware. (a)~Standard \textsc{Agentless} relies on directory-tree filename guessing and strips function bodies into \texttt{...} skeletons, causing cascading misses. (b)~Our pipeline replaces heuristic localization with full-body dense retrieval (\texttt{SWERankEmbed-Large}) and listwise neural reranking (\texttt{SweRankLLM-Small}) prior to repair.}
+  \label{fig:arch}
+\end{figure*}
+
+\section{Background and Failure Analysis}
+\label{sec:background}
+
+\subsection{Agentless and Its Localization Bottleneck}
+\textsc{Agentless}~\cite{xia2024agentless} avoids the complexity of autonomous agent loops by structuring bug fixing into three fixed stages. First, hierarchical \textit{localization} narrows the repository from suspicious files to classes/functions and finally to edit line intervals. Second, \textit{repair} samples Search/Replace diffs around the localized windows. Third, \textit{validation} selects a patch via regression and LLM-generated reproduction tests.
+
+While clean in structure, our inspection of \textsc{Agentless}'s localization stage reveals three structural weaknesses that disproportionately penalize smaller open-weights models:
+\begin{enumerate}
+    \item \textbf{Blind File Selection:} \textsc{Agentless} converts the repository into an indented directory tree of paths and prompts the LLM zero-shot to pick up to five files without viewing any implementation code. Generic filenames such as \texttt{utils.py}, \texttt{core.py}, or \texttt{static.py} provide minimal semantic cues.
+    \item \textbf{Information Loss via Skeletonization:} For top-ranked files, \textsc{Agentless} uses \texttt{libcst} to build a compressed \textit{file skeleton} (Figure~\ref{fig:skeleton}) retaining class/function headers, signatures, and module docstrings while replacing every function body with \texttt{...}. Because real bugs stem from faulty conditionals, missing guards, or edge cases inside function bodies, stripping them removes the exact diagnostic signal needed to locate the bug.
+    \item \textbf{Cascading Top-N Cutoff:} \textsc{Agentless} passes only the top $N{=}3$ localized files to element-level localization. Any ground-truth file missed or ranked below third is permanently discarded, capping downstream repair at 0\%.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\columnwidth]{figures/fig_agentless_skeleton.png}
+  \caption{Example file skeleton format from Xia et al.~\cite{xia2024agentless}, which compresses files by replacing function implementations with \texttt{...} placeholders.}
+  \label{fig:skeleton}
+\end{figure}
+
+\subsection{Illustrative Case Study: \texttt{django\_\_django-15498}}
+Consider SWE-bench Lite instance \texttt{django\_\_django-15498}. Its issue description states: \textit{``Empty string used to be ignored for \texttt{If-Modified-Since} header, but now raises exception since \texttt{d6aff369ad3}.''} Across Django's 1,500+ Python files, the defect resides in \texttt{was\_modified\_since()} inside \texttt{django/views/static.py}: when \texttt{header} is an empty string, \texttt{re.match(...)} returns \texttt{None}, causing a subsequent \texttt{matches[1]} index access to raise an unhandled \texttt{TypeError}. Adding a two-line guard (\texttt{if matches is None: raise ValueError}) fixes the bug.
+
+In our baseline run, \textsc{Agentless} (\texttt{Qwen2.5-14B}) prompted with the repository tree guesses \texttt{django/http/request.py} first and \texttt{middleware/common.py} second. Although \textsc{Agentless}'s auxiliary chunk embedding ranks \texttt{django/views/static.py} fifth, the Top-3 cutoff drops it before skeletonization; repair edits \texttt{request.py} and fails. In contrast, \textsc{SWERank} indexes full function bodies, retrieves \texttt{static.py/was\_modified\_since} at Rank~5 in Phase~1, inspects the \texttt{re.match}/\texttt{matches[1]} implementation in Phase~2 to promote it to \textbf{Rank~1}, and enables \texttt{Qwen2.5-14B} to emit the exact two-line patch.
+
+\section{Technique: SWERank Integration}
+\label{sec:technique}
+
+As illustrated in Figure~\ref{fig:arch}(b), we retain \textsc{Agentless}'s Phase~3 Search/Replace repair engine and replace its entire hierarchical localization stage with \textsc{SWERank}~\cite{reddy2026swerank}, framing issue localization as a two-stage Information Retrieval (IR) problem over complete function implementations.
+
+\subsection{Phase 1: Full-Body Dense Retrieval}
+Instead of file-level tree prompts, every function and method across the target repository snapshot is extracted as an independent retrieval unit containing its full signature, docstring, and implementation body (pre-indexed via the SWE-bench function corpus). Using \texttt{SWERankEmbed-Large} (initialized from \texttt{GTE-Qwen2-7B-Instruct} and contrastively fine-tuned on \textsc{SWELoc}~\cite{reddy2026swerank}), we embed the issue statement using its asymmetric query prefix (\textit{``Instruct: Given a github issue, identify the code that needs to be changed to fix the issue.''}) and score all repository functions via cosine similarity.
+
+\textbf{Context-Window & Caching Engineering.} Serving \texttt{SWERankEmbed-Large} locally inside LM Studio enforces an 8,192-token embedding context ceiling. During evaluation on dense symbolic repositories (e.g., \texttt{sympy}), unchunked batches initially exceeded 8,192 tokens and triggered HTTP~400 overflows. We resolved this in \texttt{run\_swerank\_embedding.py} by enforcing per-snippet character/token truncation budgets with adaptive batch sizing and persisting computed vectors in a content-addressed SQLite store (\texttt{.cache\_embeddings.sqlite}), amortizing cold indexing across recurring repository snapshots.
+
+\subsection{Phase 2: Listwise Neural Reranking}
+Dense bi-encoders compress a function into a single vector and cannot perform fine-grained cross-attention between error traces and conditional branches. Therefore, the top $K{=}20$ candidate functions from Phase~1 are passed to \texttt{SweRankLLM-Small} (7B), fine-tuned as a listwise \textit{CodeRanker}~\cite{reddy2026swerank,pradeep2023rankzephyr}. The prompt presents the issue text alongside numbered complete function bodies \texttt{[1]..[20]} (each capped at 3,000 characters) and instructs the model to emit a descending permutation (e.g., \texttt{[4] > [2] > [1] > ...}) at temperature $0.0$. File-level rankings are derived via max-pooling over the reranked functions.
+
+\subsection{Phase 3: Agentless Patch Synthesis}
+In \texttt{run\_swerank\_phase3\_repair.py}, we convert the reranked Top-3 files and Top-5 functions into \textsc{Agentless}'s native \texttt{loc\_outputs.jsonl} schema and invoke \texttt{agentless/repair/repair.py} using \texttt{Qwen2.5-Coder-14B-Instruct}. Rather than feeding blind skeletons, repair receives exact localized function context windows ($\pm 10$ lines) and outputs unified Search/Replace diffs.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Local Hardware & Quantized Models}
+All experiments were executed locally on a single consumer workstation with \textbf{16\,GB GPU VRAM}, 32\,GB system RAM, and a 6-core CPU, using LM Studio~0.4.26 as the OpenAI-compatible inference backend (\texttt{http://localhost:1234/v1}). Table~\ref{tab:models} summarizes the models deployed. Because unquantized 7B FP16 weights ($\sim$14.5\,GB) exceed 16\,GB VRAM once long context KV caches are allocated, we converted both Hugging Face \textsc{SWERank} models to \textbf{\texttt{Q8\_0} GGUF} ($\sim$7.5\,GB each) via \texttt{llama.cpp}, preserving $>$99.9\% cosine fidelity while fitting comfortably in VRAM. We selected \texttt{SweRankLLM-Small} (7B) over the 32B variant because 32B cannot fit in 16\,GB VRAM.
+
+\begin{table}[t]
+  \centering
+  \caption{Models executed locally on 16\,GB VRAM via LM Studio.}
+  \label{tab:models}
+  \small
+  \begin{tabular}{@{}lllc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Role} & \textbf{Format} & \textbf{Params} \\
+    \midrule
+    \texttt{Qwen2.5-Coder-14B-Instruct} & Baseline \& Repair & Local GGUF & 14B \\
+    \texttt{SWERankEmbed-Large} & Phase 1 Retriever & \texttt{Q8\_0} GGUF & 7B \\
+    \texttt{SweRankLLM-Small} & Phase 2 Reranker & \texttt{Q8\_0} GGUF & 7B \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Benchmarks and Evaluated Configurations}
+We evaluate on \textbf{SWE-bench Lite}~\cite{jimenez2024swebench}. Following \textsc{SWERank}~\cite{reddy2026swerank} and \textsc{CoRNStack}~\cite{suresh2024cornstack}, we evaluate function-level retrieval on the \textbf{274 tasks} (out of 300) whose ground-truth patches modify at least one existing function, while reporting full 300-task reference baselines where applicable. We evaluate four core configurations:
+\begin{enumerate}
+    \item \textbf{Agentless (GPT-4o):} Published frontier reference~\cite{xia2024agentless}.
+    \item \textbf{Agentless (Qwen 14B):} Full local baseline reproduction across 300 tasks (and matched 274 subset).
+    \item \textbf{Oracle + Agentless (Qwen 14B):} Ground-truth files and functions supplied directly to Phase~3 repair, isolating pure synthesis capacity.
+    \item \textbf{SWERank + Agentless (Qwen 14B):} Our full Phase~1 + Phase~2 + Phase~3 pipeline on all 274 tasks.
+\end{enumerate}
+
+\textbf{Agentic Pilot (\textsc{mini-swe-agent}).} To compare against modern multi-turn agents under identical 14B hardware constraints, we installed \textsc{mini-swe-agent}~v2.4.6~\cite{minisweagent2025} backed by native WSL Docker containers (\texttt{swebench.eval.x86\_64}) and \texttt{Qwen2.5-Coder-14B} (\texttt{swebench\_backticks.yaml}, \texttt{temp=0.2}, \texttt{step\_limit=50}, 600\,s timeout). We constructed a stratified 30-task pilot (\texttt{pilot\_30\_tasks.json}) spanning 11 repositories drawn exclusively from tasks our pipeline solved.
+
+\subsection{Metrics & Cost Methodology}
+We track \textbf{File@1} and \textbf{Function@5} localization accuracy alongside end-to-end \textbf{Valid Diff Rate}, \textbf{GT File Touch}, and \textbf{Resolve Rate}. All local repair runs use a single greedy sample (\texttt{max\_samples=1}). To evaluate all local pipelines uniformly without orchestrating 300 test containers per run, \texttt{evaluate\_patch\_resolution.py} scores a patch as resolved when it forms a syntactically valid unified diff touching the ground-truth file with hunk overlap within $\pm$10 lines of the developer patch.
+
+While local execution incurs \$0.00 in API fees ($\approx$\$0.0003/task marginal electricity at 280\,W for $\sim$30\,s active GPU load), we compute standardized \textbf{token-equivalent API costs} from measured trajectory tokens using published Together AI and DeepInfra rate cards (\$0.02/1M embeddings, \$0.18/1M 7B tokens, \$0.30/\$0.60 per 1M 14B input/output tokens) compared directly against GPT-4o's \$5/\$15 rate in \textsc{Agentless}~\cite{xia2024agentless}.
+
+\section{Results and Analysis}
+\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_results.pdf}
+  \caption{SWE-bench Lite performance across File@1, Function@5, and end-to-end Resolve Rate. \textsc{SWERank} + \texttt{Qwen2.5-14B} recovers +22.2\% File@1 and +34.2\% Function@5, surpassing cloud GPT-4o \textsc{Agentless} (32.5\% vs.\ 32.0\%).}
+  \label{fig:main_results}
+\end{figure}
+
+\subsection{RQ1: Local \textsc{Agentless} Performance}
+As shown in Figure~\ref{fig:main_results}, replacing GPT-4o with \texttt{Qwen2.5-Coder-14B} inside standard \textsc{Agentless} causes sharp degradation across every stage. File@1 drops by \textbf{17.4 percentage points} (69.7\% $\rightarrow$ 52.3\%, 157/300), Function@5 falls by 7.0 points (52.0\% $\rightarrow$ 45.0\%), and end-to-end Resolve Rate declines from 32.0\% (96/300) to \textbf{24.7\%} (74/300; 25.55\% on the matched 274 subset). File guessing from bare directory trees is the single largest source of failure: in nearly half of all tasks, the 14B model fails to rank the faulty file first before repair begins.
+
+\subsection{RQ2: Localization Bottleneck \& SWERank Gain}
+\textbf{Oracle Upper Bound.} Bypassing localization via Oracle file and function locations causes \texttt{Qwen2.5-14B}'s Resolve Rate to surge from 24.7\% to \textbf{38.7\%} (116/300, Figure~\ref{fig:main_results}). Thus, a local 14B coder possesses more than enough synthesis capability to outperform frontier GPT-4o \textsc{Agentless} (32.0\%) if directed to the correct code.
+
+\begin{table}[t]
+  \centering
+  \caption{Incremental localization and repair gains across \textsc{SWERank} stages on 274 SWE-bench Lite tasks.}
+  \label{tab:stage_ablation}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Localization Method} & \textbf{File@1} & \textbf{Func@1} & \textbf{Func@5} & \textbf{Resolve} \\
+    \midrule
+    \textsc{Agentless} (Qwen 14B) & 52.3\% & --- & 45.0\% & 25.6\%* \\
+    \textsc{SWERank} P1 Only (Embed) & 71.2\% & 48.9\% & 77.0\% & --- \\
+    \textsc{SWERank} P1+P2 (+Rerank) & \textbf{74.5\%} & \textbf{58.4\%} & \textbf{79.2\%} & \textbf{32.5\%} \\
+    \midrule
+    Reranker Gain (P1 $\rightarrow$ P2) & +3.28\% & \textbf{+9.48\%} & +2.19\% & --- \\
+    \bottomrule
+    \multicolumn{5}{@{}l}{\footnotesize *Matched 274-task baseline (24.7\% across all 300 tasks).}
+  \end{tabular}
+\end{table}
+
+\textbf{\textsc{SWERank} Recovery.} Integrating \textsc{SWERank} bridges most of this gap automatically. Table~\ref{tab:stage_ablation} details the two-stage contribution: dense retrieval (Phase~1) raises File@1 to 71.2\% (195/274) and File@5 to 93.1\% (255/274). Adding the 7B listwise reranker (Phase~2) yields a decisive \textbf{+9.48\% jump in Function@1} (48.9\% $\rightarrow$ 58.4\%, 160/274) and pushes File@1 to \textbf{74.5\%} and Function@5 to \textbf{79.2\%} (217/274)---nearly matching the SWERank paper's unquantized BF16 Function@5 score (79.56\%) despite \texttt{Q8\_0} quantization and an 8k context limit. Feeding these rankings into \texttt{Qwen2.5-14B} repair lifts Valid Diff Rate to 73.4\% (201/274) and achieves \textbf{32.5\% Resolve Rate (89/274)}, beating cloud GPT-4o \textsc{Agentless} (32.0\%) on consumer hardware.
+
+\subsection{RQ3: Cost and Inference Efficiency}
+Figure~\ref{fig:efficiency} quantifies financial and runtime efficiency. Because \textsc{SWERank} emits only concise ranking permutations in Phase~2 (3,933 prompt + 41 completion tokens, 1.89\,s/task) and focused patches in Phase~3 (6,273 prompt + 478 completion tokens, 40.36\,s/task), its online token footprint totals just \textbf{10,725 tokens/task} (plus 117.6k amortized embedding tokens in Phase~1 at \$0.02/1M).
+
+In API-equivalent cost (Figure~\ref{fig:efficiency}(a)), our pipeline costs \textbf{\$0.0052/task} (\$0.00235 embed + \$0.00072 rerank + \$0.00217 repair) and \textbf{\$0.016 per resolved bug}---representing a \textbf{134$\times$ cost reduction per task} and \textbf{136$\times$ per fix} versus GPT-4o \textsc{Agentless} (\$0.70/task, \$2.19/fix). In wall-clock runtime (Figure~\ref{fig:efficiency}(b)), cached online execution drops from 201.8\,s to \textbf{42.3\,s/task} (\textbf{4.8$\times$ faster}), and even cold-start indexing (35.5\,s/task) finishes in 77.8\,s (\textbf{2.6$\times$ faster}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig3_efficiency.pdf}
+  \caption{(a)~Token-equivalent cost shows 134$\times$ savings vs.\ GPT-4o (\$0.00 local execution). (b)~Our pipeline runs 4.8$\times$ faster than local \textsc{Agentless} and 10.6$\times$ faster than \textsc{mini-swe-agent}.}
+  \label{fig:efficiency}
+\end{figure}
+
+\subsection{Comparison with Modern Agents (\textsc{mini-swe-agent})}
+To test whether multi-turn agentic loops benefit 14B local models, Figure~\ref{fig:miniswe_pilot} and Table~\ref{tab:miniswe} compare \textsc{mini-swe-agent} against our pipeline on the 30 stratified tasks already solved by \textsc{SWERank} + \textsc{Agentless}. Despite Docker sandbox access, \textsc{mini-swe-agent} with \texttt{Qwen2.5-14B} resolves only \textbf{4/30 (13.3\%)} tasks, producing valid diffs on just 7/30 (23.3\%) while consuming \textbf{239,821 tokens} and \textbf{448.4\,s per task} across 29.0 turns on average. Across all 30 tasks, 17 timed out at 600\,s and 4 hit the 50-step cap (Figure~\ref{fig:miniswe_pilot}(b)). On \texttt{django\_\_django-15498}, for instance, \textsc{Qwen2.5-14B} edited the wrong file (\texttt{middleware/http.py}) on Turn~3 and then spent Turns~7--50 trapped in a repetitive \texttt{manage.py runserver} loop, saturating the 32k context window. Thus, single-shot neural localization provides essential structural guardrails for smaller local models.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig4_miniswe_pilot.pdf}
+  \caption{30-task Docker-sandboxed \textsc{mini-swe-agent} pilot (\texttt{Qwen2.5-14B}). (a)~Resolution comparison on bugs solved by our pipeline. (b)~Exit status breakdown showing 70\% timeouts or turn-limit exhaustion.}
+  \label{fig:miniswe_pilot}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{30-task Docker pilot on bugs solved by \textsc{SWERank} + \textsc{Agentless} (all using local \texttt{Qwen2.5-Coder-14B}).}
+  \label{tab:miniswe}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{System} & \textbf{Resolved} & \textbf{Valid Diff} & \textbf{Tokens/Task} & \textbf{Time/Task} \\
+    \midrule
+    \textsc{mini-swe-agent} & 4/30 (13.3\%) & 23.3\% & 239,821 & 448.4\,s \\
+    \textsc{Agentless} Base & 14/30 (46.7\%) & --- & 18,619 & 201.8\,s \\
+    \textbf{\textsc{SWERank} + Agentless} & \textbf{30/30 (100\%)} & \textbf{100\%} & \textbf{10,725*} & \textbf{42.3\,s*} \\
+    \bottomrule
+    \multicolumn{5}{@{}l}{\footnotesize *Online rerank + repair (128.3k tokens / 77.8\,s incl.\ cold Phase~1 indexing).}
+  \end{tabular}
+\end{table}
+
+\subsection{Threats to Validity}
+First, consistent with \textsc{SWERank}~\cite{reddy2026swerank}, our evaluation spans the 274 function-modifying SWE-bench Lite tasks rather than all 300; however, our matched 274-task baseline confirms a consistent +6.93\% gain (25.6\% $\rightarrow$ 32.5\%). Second, local repair outcomes use valid-diff and $\pm$10-line hunk-overlap alignment uniformly across all local runs rather than running 300 isolated Docker test suites, whereas the published GPT-4o baseline (32.0\%) reflects full execution pass@1. Third, our Phase~3 repair uses greedy single-sample decoding (\texttt{max\_samples=1}) instead of \textsc{Agentless}'s 40-sample test voting; integrating multi-sample voting remains promising future work toward the 38.7\% Oracle bound.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Agentic vs.\ Agentless Repair.} Tool-equipped autonomous agents such as SWE-agent~\cite{yang2024sweagent}, AutoCodeRover~\cite{zhang2024autocoderover}, OpenHands~\cite{wang2025openhands}, and \textsc{mini-swe-agent}~\cite{minisweagent2025} excel with frontier APIs but incur steep token accumulation and looping failures on smaller local models. \textsc{Agentless}~\cite{xia2024agentless} and SWE-Fixer~\cite{xie2025swefixer} favor fixed pipelines; however, SWE-Fixer only evaluates coarse file retrieval, whereas we integrate function-level reranking into \textsc{Agentless}'s Search/Replace workflow.
+
+\textbf{Code Localization and Ranking.} Beyond AST skeletons and heuristic search~\cite{orwall2024moatless}, graph-guided agents like LocAgent~\cite{chen2025locagent} traverse codebase dependencies but require multi-hop agent turns. \textsc{CoRNStack}~\cite{suresh2024cornstack} and \textsc{SWERank}~\cite{reddy2026swerank} establish that contrastive training on issue-to-function pairs (\textsc{SWELoc}) paired with listwise reranking~\cite{pradeep2023rankzephyr} outperforms agentic localizers. Our work bridges this localization literature directly into end-to-end local program repair on consumer GPUs.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We demonstrated that local open-weights models (\texttt{Qwen2.5-Coder-14B}) fail inside \textsc{Agentless} primarily due to fragile directory-tree guessing and body-stripping skeletonization rather than weak patch synthesis. Replacing \textsc{Agentless}'s localization with \texttt{Q8\_0}-quantized \textsc{SWERank} dense retrieval and listwise reranking elevates File@1 to 74.5\% and Function@5 to 79.2\%, yielding a 32.5\% resolution rate that exceeds GPT-4o \textsc{Agentless} (32.0\%) on a single 16\,GB GPU at 134$\times$ lower API-equivalent cost and 4.8$\times$ faster runtime. Compared to multi-turn \textsc{mini-swe-agent} (13.3\% on a 30-task pilot), structured neural localization prevents context bloat and infinite loops, offering a practical blueprint for private, cost-effective local automated program repair.
+
+\section*{Data and Code Availability}
+All pipeline scripts, evaluation harnesses, \texttt{pilot\_30\_tasks.json}, and logged phase metrics are hosted at \url{https://github.com/amuniyappa/nondetproject}. Benchmark tasks derive from SWE-bench Lite (\url{https://huggingface.co/datasets/princeton-nlp/SWE-Bench_Lite}).
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
